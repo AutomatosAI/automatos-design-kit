@@ -2,6 +2,21 @@
 
 Play's versions, newest first. A released version's files never change: a change to them is a new version.
 
+## 1.6.0
+
+What a reply carries, under each of Auto's replies, as Studio draws it. Play needs Automatos with theme SDK 1.6.0
+(`engines.sdk` `^1.6.0`): the `cards` area's `ReplyExtras` and `replyWordsAreInExtras`.
+
+- **The host's cards under a reply.** When Auto asks you to connect an app, his reply has the host's "Connect <App>"
+  card under it; when he checks what he has learned about you, the host's calibration card; when he offers to follow
+  up, the host's follow-up lines. They stand under his reply and its cards, after the suggestions he posted and before
+  his reply chips, in the suggestions' column. Play still draws the day's brief, the suggestions and the reply chips
+  its own way, so the host leaves those out. A card the host adds there later shows up with no new Play.
+- On the conversation's newest message only, the calibration card's Something's off sends through the message box's
+  own send, as a chip does.
+- When one of those cards holds the reply's words (the calibration card does), the reply no longer draws them as well,
+  so they show once.
+
 ## 1.5.0
 
 Talk to one agent, and Studio's modes, in Play's own chat. Play needs SDK 1.5.0 (`engines.sdk` `^1.5.0`): the chat

@@ -40,7 +40,8 @@ import ui from '../ui/ui.module.css'
  * components, so Auto hears the chat in order: the chat in ChatView, Auto and the screen in its child, whose effects
  * run before the turn's own. Candy 1.1.0 (SDK 1.5.0): under the message box, who it talks to (the agent picker), then
  * Code (a link to the host's chat with the code canvas), Plan (the host's Plan switch) and Mission (a link to Missions)
- * (mode-row.tsx, agent-picker.tsx).
+ * (mode-row.tsx, agent-picker.tsx). Candy 1.2.0 (SDK 1.6.0): the message box's send is also the newest reply's host
+ * cards' send (reply-extras.tsx).
  */
 
 export const RAIL_LABEL = 'Auto and your conversations'
@@ -212,7 +213,15 @@ function ChatWithAuto({ turn }: { readonly turn: Turn }) {
       {phone ? <PhoneTop chat={chat} stage={stage} /> : <DesktopHead chat={chat} />}
       <div className={styles.body}>
         <div className={styles.main}>
-          <Thread chat={chat} live={live} face={stage.state} moving={moving} phone={phone} onRetry={sending.retry} />
+          <Thread
+            chat={chat}
+            live={live}
+            face={stage.state}
+            moving={moving}
+            phone={phone}
+            onRetry={sending.retry}
+            onReply={sending.send}
+          />
           <Foot chat={chat} sending={sending} boxRef={boxRef} phone={phone} onTyping={onTyping} />
         </div>
         {!phone && <Rail chat={chat} stage={stage} />}

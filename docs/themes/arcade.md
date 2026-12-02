@@ -5,12 +5,12 @@ Auto is the guide in the dialogue box, your Deliverables fill an inventory, and 
 It is the kit's third theme, built here with the kit from a Claude Design handoff (a README of rules, `looks.json`
 and an HTML mock), starting from the minimal template ([`guides/from-design-to-theme.md`](../../guides/from-design-to-theme.md)).
 [`themes/arcade/README.md`](../../themes/arcade/README.md) has how it is built. This page reads
-`themes/arcade/theme.json` at version 1.1.0.
+`themes/arcade/theme.json` at version 1.2.0.
 
 | Field | Value |
 |---|---|
-| `id`, `version` | `automatos/arcade`, `1.1.0` |
-| `engines` | `{"automatos": "^1.1.0", "sdk": "^1.5.0"}`: SDK 1.5.0 (from 1.1.0), for the chat controller's agent choice and Plan; the voice area is SDK 1.2.0's |
+| `id`, `version` | `automatos/arcade`, `1.2.0` |
+| `engines` | `{"automatos": "^1.1.0", "sdk": "^1.6.0"}`: SDK 1.6.0 (from 1.2.0), for the host's cards under each reply (`ReplyExtras`, `replyWordsAreInExtras`); the chat controller's agent choice and Plan are SDK 1.5.0's (from 1.1.0), the voice area SDK 1.2.0's |
 | `base` | `studio`: the host's Studio design wherever Arcade draws nothing of its own |
 | `htmlClass` | `arcade`: every rule of `dist/theme.css` sits under `html.arcade` |
 | `minWidth` | 360: below it the host draws its own pages and chrome; from 360 up to 1023 px Arcade draws its handheld console (below) |
@@ -43,7 +43,10 @@ The message box is Arcade's own (the SDK has no host message box), drawn in Stud
 `AiLabelFence`; the voice button sits beside it, outside the fence. From 1.1.0 (SDK 1.5.0), the agent picker, Code, Plan and
 Mission sit under the box on the same strip, in Studio's tokens: who the box talks to (a session agent opens with a
 link to `/chat?agent=<id>`), a link to the host's chat with the code canvas, the host's Plan switch as a toggle, and a
-link to Missions. The "Auto is an AI" label is the host's, drawn
+link to Missions. From 1.2.0 (SDK 1.6.0), the host's cards for what a reply carries (`ReplyExtras`: the brief and
+suggestions Auto posts, a "Connect <App>" card, the calibration card, follow-up lines and reply chips) sit in his story
+entry after its ticket and withdraw cards, the newest reply's sending through the message box; a reply whose words one
+of them holds is not said again in the story or the dialogue box. The "Auto is an AI" label is the host's, drawn
 at the foot of the window; Arcade keeps that corner clear and draws its scanlines inside its own windows only, never
 over the page.
 

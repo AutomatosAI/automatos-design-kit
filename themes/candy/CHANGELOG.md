@@ -2,6 +2,20 @@
 
 Candy's versions, newest first. A released version's files never change: a change to them is a new version.
 
+## 1.2.0
+
+What a reply carries, under each of Auto's replies, as Studio draws it. Candy now needs Automatos with theme SDK 1.6.0
+(`engines.sdk` moves from `^1.5.0` to `^1.6.0`): the `cards` area's `ReplyExtras` and `replyWordsAreInExtras`.
+
+- The host's cards in Auto's reply, after the ticket and withdraw cards, at a host card's width: the day's brief and
+  the suggestions he posts into the conversation, the "Connect <App>" card when he asks you to connect an app, the
+  calibration card when he checks what he has learned about you, the follow-up lines, and his reply chips. Candy draws
+  none of these itself, so the host draws them all. A card the host adds there later shows up with no new Candy.
+- On the conversation's newest message only, the reply chips and the calibration card's Something's off send through
+  the message box's own send.
+- When one of those cards holds the reply's words (the brief's card and the calibration card do), the reply draws no
+  bubble for them, so they show once.
+
 ## 1.1.0
 
 Talk to one agent, and Studio's modes, in Candy's own chat. Candy now needs SDK 1.5.0 (`engines.sdk` moves from

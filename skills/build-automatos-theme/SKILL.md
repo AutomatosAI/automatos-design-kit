@@ -64,8 +64,9 @@ Work one surface at a time, and finish each before the next.
    picked, changed, saved, exported and imported in a test on the harness.
 6. **Pages and routes.** Each replaced page reads its SDK page area ([page-inventory.md](../../guides/page-inventory.md));
    each own route is `host.registerRoute(path, Component)` and listed in `routes`. Place the host's cards (approvals,
-   tasks, Missions) from `cards`; never draw your own versions. Done when each page has a test over the harness's
-   fixtures.
+   tasks, Missions) from `cards`; never draw your own versions. A chat page places `ReplyExtras` once under each of
+   Auto's replies, after its other cards, and asks `replyWordsAreInExtras` before drawing the reply's words. Done when
+   each page has a test over the harness's fixtures.
 7. **The edges.** `notFound@1`, and the asleep screen if the frame draws one. Done when both have tests.
 8. **The mascot** (if any): files in `assets/mascot/`, `mascot.states` in `theme.json`, URLs from `assetUrl`, a pause
    control, the still under reduced motion ([mascot-placement.md](../../guides/mascot-placement.md)).

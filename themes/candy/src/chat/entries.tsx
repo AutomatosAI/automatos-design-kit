@@ -8,6 +8,7 @@ import { Choices, ReplyCards } from './cards'
 import { deliverableHref, isDeliverableId } from './links'
 import { CHIP_GLYPHS, deliverableSet, KIND_WORDS, toolChipsOf, type ToolChip } from './lines'
 import { replyDeliverables } from './reply'
+import { CandyReplyExtras, wordsInExtras } from './reply-extras'
 import styles from './thread.module.css'
 import ui from '../ui/ui.module.css'
 
@@ -17,6 +18,8 @@ import ui from '../ui/ui.module.css'
  * running, ✕ failed), a row for each Deliverable it made with Open, the host's approval cards under it, and the lines
  * a reply can end on (a cap, a failure with Try again, a stop). A reply's words are the host's Markdown, drawn by the
  * host's sanitising renderer with raw HTML dropped. While Auto has no words yet, "Auto is writing" stands in for them.
+ * Candy 1.2.0: after the host's other cards, the host's cards for what the reply carries (reply-extras.tsx); when one
+ * of them holds his words, the reply draws no bubble for them.
  */
 
 export const YOU_SAID = 'You said'
@@ -179,13 +182,15 @@ export interface AutoEntryProps {
   readonly onRetry?: () => void
   /** Used-up credits blocked this turn: the host's banner says so instead. */
   readonly failureHidden?: boolean
+  /** Sends a reply from the host's cards under this reply as your message: the newest message only. */
+  readonly onReply?: (text: string) => boolean
 }
 
 /** The reply's words, or "Auto is writing" while it is being written and has none yet. */
 function Words({ message, moving }: { readonly message: HostChatMessage; readonly moving: boolean }) {
   const hasText = message.text.trim().length > 0
   if (!hasText) return message.writing ? <WritingChip moving={moving} /> : null
-  if (message.savedError !== null) return null
+  if (message.savedError !== null || wordsInExtras(message)) return null
   return (
     <div className={styles.autoBubble}>
       <ReplyWords text={message.text} />
@@ -193,7 +198,7 @@ function Words({ message, moving }: { readonly message: HostChatMessage; readonl
   )
 }
 
-export function AutoEntry({ message, face, moving, onRetry, failureHidden = false }: AutoEntryProps) {
+export function AutoEntry({ message, face, moving, onRetry, failureHidden = false, onReply }: AutoEntryProps) {
   const failure = message.error?.message ?? message.savedError
   return (
     <article className={styles.auto} aria-label={AUTO_SAID} data-ai-generated="true">
@@ -208,6 +213,7 @@ export function AutoEntry({ message, face, moving, onRetry, failureHidden = fals
         ))}
         <Choices approvals={message.approvals} />
         <ReplyCards message={message} />
+        <CandyReplyExtras message={message} onReply={onReply} />
         {message.limitReached ? (
           <span className={styles.chip} data-tone="notice">
             <span aria-hidden="true">!</span> {message.limitReached}

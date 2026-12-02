@@ -37,6 +37,7 @@ export type { PageAsk, PageQueryAnswer, PageRun } from './internal/page-views.ts
 export type { DatabaseKnowledgeAnswer } from './sdk/pages-documents.ts'
 export type { BlobUrls, DeliverablesAsk, DetailAsk, DownloadAsk } from './sdk/deliverables.ts'
 export type { ConversationsAsk } from './sdk/chat.ts'
+export type { ReplyWordsAnswer, ReplyWordsAsk } from './sdk/cards.ts'
 export { VOICE_DEFAULTS, type VoicePressRecord, type VoiceSessionStandIn } from './internal/voice-session.ts'
 /**
  * The names a theme's own fixtures build the chat's parts with: the tool-data key the receipts frame rides under

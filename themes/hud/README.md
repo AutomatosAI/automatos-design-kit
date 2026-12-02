@@ -62,6 +62,15 @@ From 1.3.0, on SDK 1.4.0's message parts, the row Auto is reading and the brief'
   reads (under reduced motion every row at once, only the marker moving); and its thumbs, USEFUL and NOT USEFUL, once
   per brief.
 
+From 1.6.0, on SDK 1.6.0, the host's own cards for what a reply carries:
+
+- **Under each reply**, in AUTO's row after the host's ticket and withdraw cards and before the receipts and the SAY
+  chips (`src/chat/thread/reply-extras.tsx`, the `cards` area's `ReplyExtras`): a "Connect <App>" card when Auto asks
+  to connect an app, the calibration card, the follow-up lines, and any card the host adds there later. HUD draws the
+  brief, the suggestions and the reply chips itself, so it skips those kinds (`HUD_REPLY_SKIP`). On the conversation's
+  newest message only, they send through the message box's own send. When one of them holds the reply's words
+  (`replyWordsAreInExtras`), the row leaves its words out.
+
 ## Voice
 
 HUD talks to Auto through the host's voice (the SDK's voice area, SDK 1.2.0), and never opens the microphone itself:

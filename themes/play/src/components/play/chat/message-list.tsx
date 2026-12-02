@@ -8,6 +8,7 @@ import { BriefReply } from '../proactive/play-brief'
 import { PlayReplyChips } from '../proactive/reply-chips'
 import { ThreadSuggestions } from '../proactive/thread-suggestions'
 import { AutoReply } from './auto-reply'
+import { PlayReplyExtras } from './reply-extras'
 import styles from './chat.module.css'
 
 /**
@@ -29,6 +30,10 @@ import styles from './chat.module.css'
  * own brief drawn), never by its words. Under an Auto message come the cards of the suggestions it posted
  * (`suggestion@1`, thread-suggestions.tsx), then, under his last message only, the answers he offered
  * (`reply_chips@1`, reply-chips.tsx), which send through the message box's own send (`onReply`).
+ *
+ * Play 1.6.0 (SDK 1.6.0): between the suggestion cards and the chips, the host's own cards for what the message carries
+ * besides (reply-extras.tsx: a "Connect <App>" card, the calibration card, follow-up lines), with the same send on the
+ * conversation's newest message only.
  */
 
 /** How close to the bottom counts as "reading the newest line". */
@@ -111,7 +116,10 @@ function MessageItem({ message, newest, streaming, onRetry, trialBlocked, brief 
   )
 }
 
-/** Under one of Auto's messages: the suggestions it posted, then the answers he offered while it is the last one. */
+/**
+ * Under one of Auto's messages: the suggestions it posted, the host's cards for what else it carries, then the answers
+ * he offered while it is the last one.
+ */
 function UnderReply({ message, messages, onReply }: {
   readonly message: HostChatMessage
   readonly messages: readonly HostChatMessage[]
@@ -119,9 +127,11 @@ function UnderReply({ message, messages, onReply }: {
 }) {
   const ids = suggestionIdsOf(message)
   const chips = onReply ? replyChipsShown(message, messages) : []
+  const newest = messages[messages.length - 1]?.id === message.id
   return (
     <>
       {ids.length > 0 ? <ThreadSuggestions ids={ids} /> : null}
+      <PlayReplyExtras message={message} onReply={newest ? onReply : undefined} />
       {onReply && chips.length > 0 ? <PlayReplyChips chips={chips} onReply={onReply} /> : null}
     </>
   )

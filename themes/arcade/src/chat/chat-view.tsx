@@ -21,7 +21,8 @@ import { Dialogue } from './dialogue'
 import { ModeRow } from './mode-row'
 import { PartyStrip, PartyWindow } from './party'
 import { liveMessages, replyProgress } from './reply'
-import { portraitState, sayingId, sayingOf } from './saying'
+import { wordsInExtras } from './reply-extras'
+import { portraitState, sayingId, sayingOf, withoutHeldWords } from './saying'
 import { Story } from './story'
 import { speedOf } from './typewriter'
 import { type AutoDriver, type BackendStatus, useAuto } from './use-auto'
@@ -36,7 +37,8 @@ import ui from '../ui/ui.module.css'
  * order: the chat in ChatView, Auto and the screen in its child, whose effects run before the turn's own. Arcade
  * 1.1.0 (SDK 1.5.0): under the message box, who it talks to (the agent picker), then Code (a link to the host's chat
  * with the code canvas), Plan (the host's Plan switch) and Mission (a link to Missions) (mode-row.tsx,
- * agent-picker.tsx).
+ * agent-picker.tsx). Arcade 1.2.0 (SDK 1.6.0): the message box's send is also the newest reply's host cards' send
+ * (reply-extras.tsx), and a reply whose words a host card holds is not said again in the dialogue box (saying.ts).
  */
 
 const EXHAUSTED = 'exhausted'
@@ -150,7 +152,7 @@ function ChatWithAuto({ turn }: { readonly turn: Turn }) {
   const look = useLook().look as { readonly textSpeed?: string } | null
   const voice = useVoice()
   const wholeIds = useWholeIds(chat)
-  const saying = sayingOf(chat.messages, chat.streaming)
+  const saying = withoutHeldWords(sayingOf(chat.messages, chat.streaming), wordsInExtras)
   const { dispatch } = auto
   const onTyping = useCallback((typing: boolean) => dispatch({ type: typing ? 'input-focus' : 'input-blur' }), [dispatch])
   const strip = <Strip chat={chat} sending={sending} boxRef={boxRef} phone={phone} onTyping={onTyping} />
@@ -161,7 +163,7 @@ function ChatWithAuto({ turn }: { readonly turn: Turn }) {
       </div>
       {phone && <PartyStrip />}
       <div className={styles.column}>
-        <Story chat={chat} live={live} sayingId={sayingId(saying)} onRetry={sending.retry} />
+        <Story chat={chat} live={live} sayingId={sayingId(saying)} onRetry={sending.retry} onReply={sending.send} />
         <Dialogue
           portrait={portraitState(auto.mascot, voice.phase)}
           phone={phone}

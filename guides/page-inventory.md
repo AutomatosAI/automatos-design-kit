@@ -16,7 +16,8 @@ draws there ([mascot-placement.md](mascot-placement.md)).
 
 - Core files: `app/chat/page.tsx`, `components/chatbot/studio-chat-shell.tsx`.
 - SDK: the `chat` area (`useChatController`, `useConversationList`, `useRecentChats`, `useStartChat`, the receipt
-  helpers) and the `cards` area for the host's approval, task, withdraw and Mission cards and the AI label fence.
+  helpers) and the `cards` area for the host's approval, task, withdraw and Mission cards and the AI label fence, and
+  (SDK 1.6.0) `ReplyExtras` under each of Auto's replies, with `replyWordsAreInExtras` before drawing the reply's words.
 - Slots: none under either base.
 - The AI label is the host's on every chat, whoever draws the page; a theme's composer sits inside
   `cards.AiLabelFence` ([pitfalls.md](pitfalls.md)).

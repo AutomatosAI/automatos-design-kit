@@ -2,6 +2,21 @@
 
 HUD's versions, newest first. A version once released never changes: a change ships as a new version.
 
+## 1.6.0
+
+What a reply carries, under each of Auto's replies, as Studio draws it, on Theme SDK 1.6.0 (`engines.sdk` `^1.6.0`):
+the `cards` area's `ReplyExtras` and `replyWordsAreInExtras`. HUD needs Automatos with theme SDK 1.6.0.
+
+- The host's cards in AUTO's row: the "Connect <App>" card when Auto asks you to connect an app, the calibration card
+  when he checks what he has learned about you, and the follow-up lines when he offers to follow up. They sit after
+  the host's ticket and withdraw cards and before the receipts and the SAY chips, in the column the host's cards use,
+  on the desktop and in the phone's last exchange. HUD still draws the day's brief, the suggestions and the SAY chips
+  its own way, so the host leaves those out. A card the host adds there later shows up with no new HUD.
+- On the conversation's newest message only, the calibration card's Something's off sends through the message box's
+  own send, as a SAY chip does.
+- When one of those cards holds the reply's words (the calibration card does), the row no longer draws them as well,
+  so they show once.
+
 ## 1.5.0
 
 Talk to one agent, and Studio's modes, in HUD's own chat, on Theme SDK 1.5.0 (`engines.sdk` `^1.5.0`): the chat
