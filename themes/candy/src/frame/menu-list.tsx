@@ -1,22 +1,27 @@
 import { type KeyboardEvent, useId, useState } from 'react'
-import { HostLink } from '@automatos/theme-sdk'
 
 import type { Menu, MenuItem } from './menu'
+import { MENU_ITEM, MenuLink } from './menu-link'
+import { SubEntryGroup } from './sub-entry-group'
+import type { ActiveIds, OpenChoices } from './sub-entries'
+import { useOpenChoices } from './use-open-choices'
 import styles from './frame.module.css'
 
 /**
  * The menu's links (the sidebar's and the phone's): each a pill with a round dot in its card colour, the page on
  * screen filled with the accent and marked aria-current. More opens the rest of the host's pages in place; it opens
- * by itself when the page on screen is one of them. The arrow keys move the focus through the links, Home and End
- * jump to the ends.
+ * by itself when the page on screen is one of them. A host item with sub-entries is a group (sub-entry-group.tsx),
+ * wherever it stands, More included. The arrow keys move the focus through the links and toggles that can be reached
+ * (not those inside a hidden fold), Home and End jump to the ends.
  */
 
 export const MORE_LABEL = 'More'
-export const MENU_ITEM = 'data-candy-menu-item'
 
 export function moveFocus(event: KeyboardEvent<HTMLElement>): void {
   if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
-  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(`[${MENU_ITEM}]`))
+  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(`[${MENU_ITEM}]`)).filter(
+    (stop) => stop.closest('[hidden]') === null,
+  )
   if (items.length === 0) return
   const at = items.indexOf(document.activeElement as HTMLElement)
   const last = items.length - 1
@@ -26,51 +31,54 @@ export function moveFocus(event: KeyboardEvent<HTMLElement>): void {
   event.preventDefault()
 }
 
-export function MenuLink({ item, current }: { readonly item: MenuItem; readonly current: boolean }) {
-  return (
-    <HostLink href={item.href} className={styles.item} aria-current={current ? 'page' : undefined} data-candy-menu-item="">
-      <span className={styles.itemDot} data-set={item.set} aria-hidden="true">
-        <span className={styles.itemDotInner} />
-      </span>
-      <span className={styles.itemLabel}>{item.label}</span>
-    </HostLink>
-  )
+interface ItemsProps {
+  readonly items: readonly MenuItem[]
+  readonly ids: ActiveIds
+  readonly choices: OpenChoices
+  readonly idPrefix: string
+  readonly onToggle: (itemId: string, open: boolean) => void
 }
 
-function Items({ items, activeId }: { readonly items: readonly MenuItem[]; readonly activeId: string | null }) {
+function Items({ items, ids, choices, idPrefix, onToggle }: ItemsProps) {
   return (
     <ul className={styles.items}>
       {items.map((entry) => (
         <li key={entry.id}>
-          <MenuLink item={entry} current={entry.id === activeId} />
+          {entry.children !== undefined && entry.children.length > 0 ? (
+            <SubEntryGroup item={entry} ids={ids} choices={choices} idPrefix={idPrefix} onToggle={onToggle} />
+          ) : (
+            <MenuLink item={entry} current={entry.id === ids.itemId} />
+          )}
         </li>
       ))}
     </ul>
   )
 }
 
-export function MenuList({ menu, activeId }: { readonly menu: Menu; readonly activeId: string | null }) {
+export function MenuList({ menu, ids }: { readonly menu: Menu; readonly ids: ActiveIds }) {
   const moreId = useId()
-  const onMore = menu.more.some((entry) => entry.id === activeId)
-  const [open, setOpen] = useState(onMore)
+  const [choices, setOpen] = useOpenChoices(ids.itemId)
+  const onMore = menu.more.some((entry) => entry.id === ids.itemId)
+  const [open, setMoreOpen] = useState(onMore)
   const shown = open || onMore
+  const parts = { ids, choices, idPrefix: moreId, onToggle: setOpen }
   return (
     <div className={styles.menu} onKeyDown={moveFocus}>
-      <Items items={menu.main} activeId={activeId} />
+      <Items items={menu.main} {...parts} />
       {menu.more.length > 0 && (
         <>
-          <button type="button" className={styles.more} aria-expanded={shown} aria-controls={moreId} onClick={() => setOpen(!shown)}>
+          <button type="button" className={styles.more} aria-expanded={shown} aria-controls={moreId} onClick={() => setMoreOpen(!shown)}>
             <span className={styles.moreGlyph} aria-hidden="true">
               {shown ? '−' : '+'}
             </span>
             {MORE_LABEL}
           </button>
           <div id={moreId} hidden={!shown}>
-            <Items items={menu.more} activeId={activeId} />
+            <Items items={menu.more} {...parts} />
           </div>
         </>
       )}
-      <Items items={[menu.look]} activeId={activeId} />
+      <Items items={[menu.look]} {...parts} />
     </div>
   )
 }

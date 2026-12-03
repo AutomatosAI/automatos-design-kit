@@ -179,6 +179,11 @@
   color: var(--candy-accent-ink);
 }
 
+/* The item that holds the page (one of its sub-entries is it): accent text, no fill. */
+.item[data-holds] {
+  color: var(--candy-accent-text);
+}
+
 .item:focus-visible,
 .more:focus-visible {
   outline: var(--candy-focus);

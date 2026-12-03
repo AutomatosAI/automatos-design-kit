@@ -5,12 +5,12 @@ violet, blue), big round corners, every icon a circle, today's numbers in a cand
 It is the kit's fourth theme, built here with the kit from a Claude Design handoff, starting from the minimal
 template, as Arcade was ([`guides/from-design-to-theme.md`](../../guides/from-design-to-theme.md)).
 [`themes/candy/README.md`](../../themes/candy/README.md) has how it is built. This page reads
-`themes/candy/theme.json` at version 1.2.0.
+`themes/candy/theme.json` at version 1.3.0.
 
 | Field | Value |
 |---|---|
-| `id`, `version` | `automatos/candy`, `1.2.0` |
-| `engines` | `{"automatos": "^1.1.0", "sdk": "^1.6.0"}`: SDK 1.6.0 (from 1.2.0), for the host's cards under each reply (`ReplyExtras`, `replyWordsAreInExtras`); the chat controller's agent choice and Plan are SDK 1.5.0's (from 1.1.0), the voice area SDK 1.2.0's |
+| `id`, `version` | `automatos/candy`, `1.3.0` |
+| `engines` | `{"automatos": "^1.1.0", "sdk": "^1.8.0"}`: SDK 1.8.0 (from 1.3.0), for the menu's sub-entries (a host item's `children`, `resolveActiveNavChildId`); SDK 1.6.0 (from 1.2.0), for the host's cards under each reply (`ReplyExtras`, `replyWordsAreInExtras`); the chat controller's agent choice and Plan are SDK 1.5.0's (from 1.1.0), the voice area SDK 1.2.0's |
 | `base` | `studio`: the host's Studio design wherever Candy draws nothing of its own |
 | `htmlClass` | `candy`: every rule of `dist/theme.css` sits under `html.candy` |
 | `minWidth` | 360: below it the host draws its own pages and chrome; from 360 up to 1023 px Candy draws its phone layout (below) |
@@ -37,7 +37,7 @@ The rest are Today in Lilac (`lilac.png`), the chat and Your team in Blush (`blu
 
 | Where | What it is |
 |---|---|
-| `frame@1` | At 1024 px and up: a sidebar (the Candy mark, Auto's card, the menu with Candy's pages, the Missions and Playbooks page, the Knowledge Base and Look, every other host page under More, then the Pause control and the workspace), a band behind the top of each page, and the host's header utilities at the top right. Below 1024 px: a top bar (menu, mark, utilities), the page, and a floating tab bar (Today, Chat, Shelf, Team, with the host's voice button raised in the middle), left off the chat, which has its own message box and voice button. |
+| `frame@1` | At 1024 px and up: a sidebar (the Candy mark, Auto's card, the menu with Candy's pages, the Missions and Playbooks page, the Knowledge Base and Look, every other host page under More, then the Pause control and the workspace; from 1.3.0 (SDK 1.8.0) an item with sub-entries, Knowledge Base and Agent Management, is a group: its name links to the first sub-entry, a round toggle opens and closes the list, the page's sub-entry is filled with the accent and the item that holds it wears accent text, and the phone's menu sheet draws the same groups), a band behind the top of each page, and the host's header utilities at the top right. Below 1024 px: a top bar (menu, mark, utilities), the page, and a floating tab bar (Today, Chat, Shelf, Team, with the host's voice button raised in the middle), left off the chat, which has its own message box and voice button. |
 | `asleep@1` | Drawn by the frame: while the backend doesn't answer, the page gives way to Auto asleep, what is going on in words, and Check again. |
 | `/chat` (`mode: own`) | Auto's stage (the violet card with Auto, his state pill and the Pause control; a strip across the top on the phone), the thread (your bubbles and Auto's replies, with chips for what a reply did), the host's approval, Mission and ticket cards, Conversations, and the message box with the host's voice button beside it and, from 1.1.0 (SDK 1.5.0), the agent picker, Code, Plan and Mission under it (who the box talks to, a session agent opening with a link to `/chat?agent=<id>`; a link to the host's chat with the code canvas; the host's Plan switch as a toggle; a link to Missions). From 1.2.0 (SDK 1.6.0), the host's cards for what a reply carries (`ReplyExtras`: the brief and suggestions Auto posts, a "Connect <App>" card, the calibration card, follow-up lines and reply chips) in his reply after its ticket and withdraw cards, the newest reply's sending through the message box; a reply whose words one of them holds draws no bubble for them. |
 | `/deliverables` (`mode: own`) | The shelf: a search pill, kind pills with their counts, and a grid of gradient tiles, newest first; a tile, or `?deliverable=<id>`, opens that Deliverable in a sheet (its content through the host's `MarkdownView` or `FilePreview`, and Download). Links lead to the host's other Deliverables sections. |

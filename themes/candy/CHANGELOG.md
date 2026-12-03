@@ -2,6 +2,25 @@
 
 Candy's versions, newest first. A released version's files never change: a change to them is a new version.
 
+## 1.3.0
+
+The menu's sub-entries. Candy now needs Automatos with theme SDK 1.8.0 (`engines.sdk` moves from `^1.6.0` to `^1.8.0`):
+a menu item's `children` and `resolveActiveNavChildId`. Under this range the host leaves the Agent Management and
+Knowledge Base pages' own tab rows out, so the menu is the way to Org Chart, Skills and the Knowledge Base sections.
+
+- Agent Management (inside More) and Knowledge Base are groups: the name links to the first sub-entry, a round toggle
+  beside it (a + or a −, as More's) opens and closes the list and does nothing else, named "Show <name> pages" or
+  "Hide <name> pages", with `aria-expanded` and `aria-controls`. The list stays in the document, `hidden` when closed.
+- The sub-entries sit indented under the item in a quieter type. The page's own sub-entry is filled with the accent and
+  carries `aria-current="page"`; the item that holds it wears accent text with no fill and a hidden ", current
+  section", and carries no `aria-current`.
+- A group opens by itself when it is the page. The person's toggle wins while they move between that item's pages, and
+  is dropped when they come back to the item from another; it is kept only in the open menu, never stored. Inside
+  More, the group opens with More, and closing More hides it.
+- The arrow keys stop on a group's name, its toggle and the sub-entries of an open group, and skip anything inside a
+  hidden fold (More included). The phone's menu sheet draws the same groups with 44 px targets; the toggle leaves the
+  sheet open.
+
 ## 1.2.0
 
 What a reply carries, under each of Auto's replies, as Studio draws it. Candy now needs Automatos with theme SDK 1.6.0

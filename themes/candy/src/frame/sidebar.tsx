@@ -3,7 +3,7 @@ import { useCoreNav, useEdition, useHostPathname, useWorkspace } from '@automato
 import { Auto } from '../art/auto'
 import { PauseToggle } from '../motion/pause-toggle'
 import { THEME_NAME } from '../theme'
-import { activeMenuId, buildMenu } from './menu'
+import { activeMenuIds, buildMenu } from './menu'
 import { MenuList } from './menu-list'
 import styles from './frame.module.css'
 
@@ -41,7 +41,8 @@ function Workspace() {
 
 export function Sidebar() {
   const nav = useCoreNav()
-  const activeId = activeMenuId(useHostPathname())
+  const menu = buildMenu(nav)
+  const ids = activeMenuIds(useHostPathname(), menu)
   return (
     <nav className={styles.sidebar} aria-label={SIDEBAR_LABEL}>
       <p className={styles.brand}>
@@ -55,7 +56,7 @@ export function Sidebar() {
           <p className={styles.autoLine}>{AUTO_LINE}</p>
         </div>
       </div>
-      <MenuList menu={buildMenu(nav)} activeId={activeId} />
+      <MenuList menu={menu} ids={ids} />
       <div className={styles.spacer} />
       <PauseToggle />
       <Workspace />

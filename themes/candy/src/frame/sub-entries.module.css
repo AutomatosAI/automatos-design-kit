@@ -1,0 +1,94 @@
+/*
+ * A menu item with sub-entries (SDK 1.8.0): the name pill with the round toggle beside it, and the indented list of
+ * its pages. Same colours as the menu's own items; the page's sub-entry wears the accent fill as an item does, and the
+ * item that holds the page wears accent text, no fill. Every target is at least 44 px (the toggle 44 wide), on the
+ * sidebar and in the phone's sheet alike.
+ */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
+.toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--candy-target);
+  min-width: 44px;
+  height: var(--candy-target);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--candy-text);
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: var(--candy-chip);
+}
+
+.toggle:focus-visible {
+  outline: var(--candy-focus);
+  outline-offset: 2px;
+}
+
+.glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--candy-chip);
+  font: 800 16px/1 var(--candy-body);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 4px 38px;
+  padding: 0;
+  list-style: none;
+}
+
+.list[hidden] {
+  display: none;
+}
+
+.sub {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  color: var(--candy-quiet);
+  font: 600 14px/1.2 var(--candy-body);
+  text-decoration: none;
+}
+
+.sub:hover {
+  background: var(--candy-chip);
+  color: var(--candy-text);
+}
+
+.sub[aria-current="page"] {
+  background: var(--candy-accent);
+  color: var(--candy-accent-ink);
+}
+
+.sub:focus-visible {
+  outline: var(--candy-focus);
+  outline-offset: 2px;
+}
