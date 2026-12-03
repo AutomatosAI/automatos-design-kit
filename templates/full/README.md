@@ -8,6 +8,14 @@ folder holds only what the theme gets beside Play's own files:
 |---|---|
 | `template.json` | What is taken from Play (`copy`), the renames (`keep`, `renames`), the text put into Play's files (`patches`: the `/agents` page registered, and the style sheet's ring colours read through `ring-vars.ts`), the `theme.json` entries added (`pages`, `uses`) and what `--mascot none` changes (`noMascot`) |
 | `code/` | Files in Play's own words (its `--pl-*` variables, its component names), added to Play's before the renames and renamed with them: the `/agents` clone (`src/components/agents/`, cloned from core's `components/agents/studio/agent-management-studio.tsx`) and its test on the harness, the tests' setup, and `src/lib/looks/ring-vars.ts`, which hands `@automatos/mascot`'s `ringColour` the look's variables under the package's own names (`RING_VARS`, which keep Play's prefix) |
+
+The `/agents` clone is the Roster alone, as core's page is since PRD-291: the head with Refresh and New agent, then
+the search, the status pills (All, Active, Paused, and Needs attention while an agent cannot run) and Grid or List,
+over the agents `useAgents` gives. It draws no number cards and no tabs. A card opens the agent's own page,
+`/agents/<id>`, and New agent the form at `/agents/new`; both are the host's pages, drawn inside the theme's frame, as
+are Org Chart (`/agents/org-chart`) and Skills (`/agents/skills`), which the frame's menu reaches as sub-entries (the
+theme asks for SDK `^1.8.0`, as Play does). Its `keepCorePage` names core's own list for `/agents` (`tab`, `agent`,
+`panel`, `agent_id`): an old link carrying one of them draws core's page, which sends it on to the new address.
 | `files/` | The new theme's own files: its README, CHANGELOG, the clips' NOTICE and its `.gitignore`, with their placeholders filled and never renamed |
 | `no-mascot/` | The code `--mascot none` puts in place of Auto's drawing: his caption alone, and no mascot section in the style sheet |
 

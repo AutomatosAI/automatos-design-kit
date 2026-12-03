@@ -143,7 +143,7 @@ A page entry is `{"mode": "own" | "clone", "keepCorePage": [...], "clonedFrom": 
   |---|---|---|
   | `/chat` | `repo`, `runtime`, `mode` | |
   | `/deliverables` | `tab`, `post`, `artifact_type` | `tab=outputs` |
-  | `/agents` | `tab`, `agent`, `panel` | `tab=roster` |
+  | `/agents` | `tab`, `agent`, `panel`, `agent_id` | `tab=roster` |
   | `/assignments` | `tab`, `id` | `tab=missions` |
   | `/command-center` | `tab`, `openExecution`, `recipeId`, `task_id` | `tab=summary` |
   | `/playbooks` | `id` | |

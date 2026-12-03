@@ -33,7 +33,8 @@ Settings, the Marketplace, the looks and the other host-owned routes stay the ho
 
 The full template's `/agents` page is a finished clone to copy the shape of:
 [agents-page.tsx](../../templates/full/code/src/components/agents/agents-page.tsx), cloned from core's
-`components/agents/studio/agent-management-studio.tsx` and rewritten on the `pages/agents` area.
+`components/agents/studio/agent-management-studio.tsx` and rewritten on the `pages/agents` area: the Roster alone, as
+core's page is since PRD-291, each agent a link to its own page at `/agents/<id>`.
 
 ## The order of work
 
@@ -55,9 +56,11 @@ The full template's `/agents` page is a finished clone to copy the shape of:
    every tab, filter and link parameter, and its loading, empty and error states. For each, find the SDK hook that
    gives it ([page-inventory.md](../../guides/page-inventory.md), then [sdk.md](../../guides/sdk.md)). Done when every
    part of the page has a hook, or is marked as staying the host's.
-3. **Leave the host what the SDK doesn't give.** A part with no SDK hook yet (on `/agents`, an agent's details or
-   creating one) is not drawn by the theme: core already draws its own page for the links that open such parts, from
-   a fixed list per route ([contract.md](../../guides/contract.md), "Pages", the `keepCorePage` table). Name the
+3. **Leave the host what the SDK doesn't give.** A part with no SDK hook yet is not drawn by the theme: link to the
+   host's page for it. On `/agents`, an agent's page (`/agents/<id>`), the New agent form (`/agents/new`), Org Chart
+   and Skills are addresses of their own, which stay core's pages inside the theme's frame. For a part opened by a
+   link parameter, core draws its own page from a fixed list per route
+   ([contract.md](../../guides/contract.md), "Pages", the `keepCorePage` table). Name the
    route's list in the page entry's `keepCorePage` so the package says which links leave its page (the host checks the
    list's shape only). Done when the theme's page draws only what its links leave to it.
 4. **Redraw the page in `src/`.** A component of the theme's own (`src/components/<page>/`) that imports only

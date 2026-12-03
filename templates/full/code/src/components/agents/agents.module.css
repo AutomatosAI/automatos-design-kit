@@ -1,7 +1,7 @@
 /*
- * The /agents page, cloned from core's Agent Management (Studio style): the head, the tabs, the stats strip and the
- * roster's cards, drawn in Play's tokens so the clone sits in the theme as its own pages do. Every variable is
- * --pl-* (K2): the tokens come from app/play-theme.css and the look.
+ * The /agents page, cloned from core's Agent Management (Studio style, the Roster alone since PRD-291): the head and
+ * its actions, the roster's toolbar, and the agents as cards or rows, drawn in Play's tokens so the clone sits in
+ * the theme as its own pages do. Every variable is --pl-* (K2): the tokens come from app/play-theme.css and the look.
  */
 
 .page {
@@ -17,6 +17,7 @@
 
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--pl-space-4);
@@ -50,8 +51,16 @@
   color: var(--pl-color-text-2);
 }
 
+.actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--pl-space-2);
+}
+
 .button {
   flex: none;
+  display: inline-flex;
+  align-items: center;
   min-height: var(--pl-control-height);
   padding: 0 var(--pl-space-4);
   border: 1px solid var(--pl-line-button);
@@ -59,12 +68,25 @@
   background: transparent;
   color: var(--pl-color-text);
   font: var(--pl-text-button-sm);
+  text-decoration: none;
   cursor: pointer;
 }
 
 .button:disabled {
-  cursor: progress;
+  cursor: not-allowed;
   color: var(--pl-color-text-2);
+}
+
+/* New agent, the head's main action. */
+.primary {
+  border-color: var(--pl-color-accent);
+  background: var(--pl-color-accent);
+  color: var(--pl-color-accent-ink);
+}
+
+.primary:disabled {
+  border-color: var(--pl-line-button);
+  background: transparent;
 }
 
 .failed {
@@ -83,74 +105,8 @@
   color: var(--pl-color-error-text);
 }
 
-.tabs {
-  display: flex;
-  gap: var(--pl-space-1);
-  border-bottom: 1px solid var(--pl-line);
-}
-
-.tab {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--pl-space-2);
-  padding: var(--pl-space-2) var(--pl-space-3);
-  border-bottom: 2px solid transparent;
-  color: var(--pl-color-text-2);
-  font: var(--pl-text-nav);
-  text-decoration: none;
-}
-
-.tab[aria-current="page"] {
-  border-bottom-color: var(--pl-color-accent);
-  color: var(--pl-color-text);
-}
-
 .count {
   font: var(--pl-text-mono-sm);
-  color: var(--pl-color-text-2);
-}
-
-.stats {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--pl-space-3);
-}
-
-.cell {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pl-space-1);
-  padding: var(--pl-space-4);
-  border: 1px solid var(--pl-line);
-  border-radius: var(--pl-radius-card);
-  background: var(--pl-color-surface);
-}
-
-.cellLabel {
-  font: var(--pl-text-label);
-  letter-spacing: var(--pl-label-tracking);
-  text-transform: uppercase;
-  color: var(--pl-color-text-2);
-}
-
-.cellValue {
-  margin: 0;
-  font: var(--pl-text-title-lg);
-  color: var(--pl-color-text);
-}
-
-.cellValue[data-tone="ok"] {
-  color: var(--pl-color-accent-text);
-}
-
-.cellValue[data-tone="err"] {
-  color: var(--pl-color-error-text);
-}
-
-.cellDelta {
-  margin: 0;
-  font: var(--pl-text-small);
   color: var(--pl-color-text-2);
 }
 
@@ -194,13 +150,15 @@
   box-shadow: var(--pl-focus-field);
 }
 
-.filters {
+.filters,
+.views {
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--pl-space-1);
 }
 
-.filter {
+.filter,
+.view {
   min-height: var(--pl-control-height);
   padding: 0 var(--pl-space-3);
   border: 1px solid var(--pl-line);
@@ -211,7 +169,8 @@
   cursor: pointer;
 }
 
-.filter[aria-pressed="true"] {
+.filter[aria-pressed="true"],
+.view[aria-pressed="true"] {
   border-color: var(--pl-color-text);
   background: var(--pl-tint-selected);
 }
@@ -221,62 +180,147 @@
   color: var(--pl-color-text-2);
 }
 
-.cards {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--pl-agent-card-min), 1fr));
-  gap: var(--pl-space-4);
-}
-
-.card {
+.empty {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--pl-space-2);
-  padding: var(--pl-space-4);
-  border: 1px solid var(--pl-line);
-  border-radius: var(--pl-radius-card);
-  background: var(--pl-color-surface);
+  padding: var(--pl-space-6) 0;
+  text-align: center;
 }
 
-.cardHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--pl-space-2);
-}
-
-:global(html.play) .cardName {
+:global(html.play) .emptyTitle {
   margin: 0;
   font: var(--pl-text-title);
   color: var(--pl-color-text);
 }
 
+.cards,
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--pl-agent-card-min), 1fr));
+}
+
+.cards {
+  gap: var(--pl-space-4);
+}
+
+.rows {
+  gap: var(--pl-space-3);
+}
+
+.item {
+  display: flex;
+}
+
+/* A card or a row is one link to the agent's own page. */
+.card,
+.row {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--pl-line);
+  border-radius: var(--pl-radius-card);
+  background: var(--pl-color-surface);
+  color: var(--pl-color-text);
+  text-decoration: none;
+}
+
+.card {
+  gap: var(--pl-space-2);
+  padding: var(--pl-space-4);
+}
+
+.row {
+  gap: var(--pl-space-1);
+  padding: var(--pl-space-3);
+}
+
+.card:hover,
+.row:hover {
+  background: var(--pl-tint-hover);
+}
+
+.card:focus-visible,
+.row:focus-visible {
+  outline: 2px solid var(--pl-color-accent);
+  outline-offset: 2px;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pl-space-2);
+  min-width: 0;
+}
+
+:global(html.play) .cardName {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--pl-text-title);
+  color: var(--pl-color-text);
+}
+
+.rowName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--pl-text-button-sm);
+}
+
+/* The status: a dot in its tone, then the word (Active, Paused, Error). */
 .status {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pl-space-1);
   padding: 2px var(--pl-space-2);
+  border: 1px solid var(--pl-line);
   border-radius: var(--pl-radius-pill);
-  background: var(--pl-tint-selected);
   font: var(--pl-text-mono-sm);
   color: var(--pl-color-text-2);
 }
 
-.status[data-status="active"] {
-  color: var(--pl-color-accent-text);
+.status[data-tone="error"] {
+  color: var(--pl-color-error-text);
 }
 
-.role,
-.description {
-  margin: 0;
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--pl-radius-pill);
+  background: var(--pl-color-text-3);
+}
+
+.status[data-tone="active"] .dot {
+  background: var(--pl-color-accent);
+}
+
+.status[data-tone="error"] .dot {
+  background: var(--pl-color-error);
+}
+
+.subtitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font: var(--pl-text-small);
   color: var(--pl-color-text-2);
 }
 
+.reason {
+  color: var(--pl-color-error-text);
+}
+
 .tags {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: var(--pl-space-1);
@@ -290,9 +334,9 @@
   color: var(--pl-color-text-2);
 }
 
-.details {
-  align-self: flex-start;
+.created {
   margin-top: auto;
-  color: var(--pl-color-accent-text);
-  font: var(--pl-text-button-sm);
+  padding-top: var(--pl-space-2);
+  font: var(--pl-text-small);
+  color: var(--pl-color-text-2);
 }
