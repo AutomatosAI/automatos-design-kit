@@ -282,6 +282,22 @@ describe("the keys file", () => {
     expect(!keys.ok && keys.error).toBe('Key 1 in the keys file needs "signs" as a list of themes and modules, each once.');
   });
 
+  it("refuses the whole file for one key's signs, though the key beside it is good", () => {
+    const text = JSON.stringify({ schema: 1, keys: [
+      { keyId: SIGNER.keyId, spki: SIGNER.spki, status: "active", added: ADDED },
+      { keyId: OTHER.keyId, spki: OTHER.spki, status: "active", added: ADDED, signs: ["themes", "plugins"] },
+    ] });
+    const keys = parseKeys(text);
+    expect(!keys.ok && keys.error).toBe('Key 2 in the keys file needs "signs" as a list of themes and modules, each once.');
+    const pkg = themePackage();
+    expect(reasonOf(check(pkg, signedEnvelope(pkg), text))).toMatch(/Key 2 in the keys file needs "signs"/);
+  });
+
+  it("names a key's other fault before its signs, as core does", () => {
+    const keys = parseKeys(keysText("paused", SIGNER, { signs: [] }));
+    expect(!keys.ok && keys.error).toBe("Key 1 in the keys file has a status other than active, retired or revoked.");
+  });
+
   it("still refuses a field it doesn't know, beside signs or without it", () => {
     for (const extra of [{ note: "x" }, { note: "x", signs: ["themes"] }]) {
       const keys = parseKeys(keysText("active", SIGNER, extra));

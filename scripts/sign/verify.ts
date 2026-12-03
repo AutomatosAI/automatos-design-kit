@@ -86,8 +86,6 @@ function readKey(raw: unknown, where: string): Parsed<SigningKey> {
   if (!isRecord(raw) || fields !== KEY_FIELDS.join(',')) {
     return { ok: false, error: `${where} must have keyId, spki, status and added, and may have signs.` }
   }
-  const signs = readSigns(raw, where)
-  if (!signs.ok) return signs
   const { keyId, spki, status, added } = raw
   if (typeof status !== 'string' || !KEY_STATUSES.includes(status)) return { ok: false, error: `${where} has a status other than active, retired or revoked.` }
   if (typeof added !== 'string' || !ADDED_DATE.test(added)) return { ok: false, error: `${where} needs "added" as a YYYY-MM-DD date.` }
@@ -101,6 +99,9 @@ function readKey(raw: unknown, where: string): Parsed<SigningKey> {
   }
   if (publicKey.asymmetricKeyType !== 'ed25519') return { ok: false, error: `${where} isn't an Ed25519 key.` }
   if (typeof keyId !== 'string' || keyId !== keyIdOf(der)) return { ok: false, error: `${where} has a keyId that doesn't match its spki.` }
+  // Last, as core reads it: an entry with several faults is named for the same one here and there.
+  const signs = readSigns(raw, where)
+  if (!signs.ok) return signs
   return { ok: true, value: { keyId, status, publicKey, signs: signs.value } }
 }
 

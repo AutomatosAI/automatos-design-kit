@@ -139,6 +139,8 @@ jobs:
             echo "::notice::No $sig at the tag: the release goes out unsigned; theme-publish.yml run by hand with this tag lists it, signs it and adds its .sig.json"
           fi
 
+      # A first look only: it counts the active keys that say, or by saying nothing mean, that they sign themes.
+      # The next step reads the whole file by its rule (scripts/sign/verify.ts) and refuses one that breaks it.
       - name: Check a signing key is published
         if: steps.signature.outputs.found == 'true'
         shell: bash

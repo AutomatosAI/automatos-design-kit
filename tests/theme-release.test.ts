@@ -213,6 +213,8 @@ describe("theme-release.yml (C-06a): each theme from its tag", () => {
     ["an active key that signs modules only", 1, signing(["modules"]), /^::error::No signing key yet: keys\/theme-signing\.json holds no active key that signs themes/m],
     ["a theme key beside a module key", 0, signing(["themes"], ["modules"]), /^keys\/theme-signing\.json holds 1 active theme-signing key\(s\)\.$/m],
     ["a key that signs both", 0, signing(["themes", "modules"]), /^keys\/theme-signing\.json holds 1 active theme-signing key\(s\)\.$/m],
+    ["an active key whose signs is an empty list", 1, signing([]), /^::error::No signing key yet: keys\/theme-signing\.json holds no active key that signs themes/m],
+    ["an active key whose signs is null", 1, signing(["themes"]).replace('["themes"]', "null"), /^::error::No signing key yet: keys\/theme-signing\.json holds no active key that signs themes/m],
   ])("the key check, run as the runner's bash runs it, on %s: exit %i with one plain line, never a stack trace", (_, status, keysText, line) => {
     writeFileSync(keysPath, keysText);
     const ran = runStep(stepNamed(release, "Check a signing key is published").run, { KEYS: keysPath });
