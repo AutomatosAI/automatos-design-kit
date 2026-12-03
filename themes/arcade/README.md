@@ -49,6 +49,13 @@ in Studio's tokens inside the host's `AiLabelFence`; the voice button sits besid
 an AI" label is the host's, drawn by the host at the foot of the window; Arcade keeps that corner clear and draws its
 scanlines inside its own windows only, never over the page, so nothing of Arcade's covers the label.
 
+From 1.2.0, on SDK 1.6.0, the host's own cards for what a reply carries stand in Auto's story entry after its ticket
+and withdraw cards, in the same strip type at a host card's width (`src/chat/reply-extras.tsx`, the `cards` area's
+`ReplyExtras`): the brief and suggestions he posts, a "Connect <App>" card, the calibration card, the follow-up lines
+and his reply chips. Arcade draws none of these itself, so it skips none. On the conversation's newest message only,
+they send through the message box's own send. When one of them holds the reply's words (`replyWordsAreInExtras`), the
+story leaves them out and the dialogue box says it is your move instead.
+
 ## Looks
 
 Five knobs (`looks/schema.json`): palette (Overworld, Dungeon, Neon Cabinet, Night City, Handheld), scanlines (off,

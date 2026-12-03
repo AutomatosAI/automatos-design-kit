@@ -5,7 +5,8 @@
  * reach the surface, and test/surface.test.ts holds the union to the vendored types' value exports, nothing
  * missing and nothing extra. Chat, deliverables and cards are PRD-261 B-02c's fakes over fake fixtures; voice is
  * theme voice's (SDK 1.2.0); proactive, the cards' proactive defaults, BriefVoice and DISPLAY_STATE_LABELS are
- * PRD-268's (SDK 1.3.0), and useRateBrief, a message's knownParts and BriefVoice's onSpeakingRow its Wave K's (SDK 1.4.0).
+ * PRD-268's (SDK 1.3.0), and useRateBrief, a message's knownParts and BriefVoice's onSpeakingRow its Wave K's (SDK 1.4.0);
+ * the cards' ReplyExtras and replyWordsAreInExtras are SDK 1.6.0's.
  */
 export { SDK_VERSION, defineTheme, DISPLAY_STATE_LABELS } from './theme.ts'
 export {
@@ -28,7 +29,7 @@ export {
 export {
   ToolApproval, MissionApproval, TaskCard, WithdrawOfferCard, MissionSuggestionCard, MissionCreatedCard, FilePreview, MarkdownView,
   MadeBy, TrialExhaustedBanner, FirstRunNudge, HeaderUtilities, AiLabelFence, CorePage, BriefCard, SuggestionCard, StatusLabel,
-  ReadinessList, CalibrationCard, ReplyChips,
+  ReadinessList, CalibrationCard, ReplyChips, ReplyExtras, replyWordsAreInExtras,
 } from './cards.ts'
 export { useLook, saveLook, listLooks, exportLook, importLook, useLookScope } from './looks.ts'
 export { assetUrl } from './assets.ts'

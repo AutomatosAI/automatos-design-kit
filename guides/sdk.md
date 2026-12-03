@@ -2,7 +2,7 @@
 
 `@automatos/theme-sdk` is the one module a theme imports from the host. The host serves it through its import map
 at run time, so a theme never bundles it; the kit vendors its type declarations in
-[`packages/theme-sdk`](../packages/theme-sdk/README.md) (version 1.5.0). Everything a theme reads of the app, and
+[`packages/theme-sdk`](../packages/theme-sdk/README.md) (version 1.6.0). Everything a theme reads of the app, and
 everything it asks the app to do, goes through these names: no `fetch`, no `@/…` import, no `next/*`, no browser
 storage of its own ([pitfalls.md](pitfalls.md)).
 
@@ -95,8 +95,9 @@ const brief = message.knownParts.find((part): part is HostBriefPart => part.type
 
 A chip has no route of its own: a tap is the person's own message, so send the chip's text with the controller's
 `send` (or place `ReplyChips` with that `send` as its `onReply`), and mark the chips' words `data-ai-generated`, as
-they are Auto's. Today a reply's chips reach `knownParts` once its conversation opens again: the reply being written
-carries its words alone. In the harness the transcript's reply carries a `suggestion@1` and a `reply_chips@1` part,
+they are Auto's. A reply being written has its chips from its stream, before any part is saved, and a reloaded one
+from its saved part (the harness's scripted turns carry their words alone: give a stored message the part to test
+chips). In the harness the transcript's reply carries a `suggestion@1` and a `reply_chips@1` part,
 and the Auto thread (`AUTO_THREAD`) a `brief@1` part too ([theme-harness](../packages/theme-harness/README.md);
 [below](#in-a-themes-tests)).
 
@@ -153,6 +154,31 @@ with `useChatController`'s `send` ([contract.md](contract.md#the-hosts-parts)).
 | `ReadinessList` | SDK 1.3.0: what Auto depends on, from `useReadiness`: each item's state and in-app fix, and Check again. |
 | `CalibrationCard` | SDK 1.3.0: what Auto knows so far, from its props, with Reject, Sounds right (`onAnswer`) and Something's off. |
 | `ReplyChips` | SDK 1.3.0: Auto's short answers (`chips`) under his message, drawn only while `latest` (his last message in the thread): two or three, each at most 24 characters, and nothing for fewer than two. A tap hands the chip's text to `onReply` once, and a rejected promise gives the chips back. With SDK 1.4.0, `chips` is a `reply_chips@1` part's `replies`. |
+| `ReplyExtras` | SDK 1.6.0: the host's own cards under one of Auto's replies, for what that reply carries, in Studio's order: the day's brief and the suggestions, the "Connect <App>" cards, the calibration card, the follow-up lines, then the reply chips. `message` is a message from the controller's `messages` (anything else, and a person's message, draws nothing); `skip` names the kinds the theme draws itself (`brief`, `suggestion`, `connect_app`, `calibration`, `follow_up`, `reply_chips`); `onReply` sends a chip's text, and without it there are no chips and the calibration card's Something's off is disabled; `className` goes on the wrapper of each group it draws. It renders nothing when the reply carries nothing. |
+| `replyWordsAreInExtras` | SDK 1.6.0: true when a card `ReplyExtras` draws for this message holds the reply's own words (the day's brief, or the calibration card), less the kinds in `skip`; false for a message the chat area did not hand out. |
+
+**Under each reply (SDK 1.6.0).** A theme that draws its own chat page (`engines.sdk` `^1.6.0`) places `ReplyExtras`
+once under each of Auto's replies, after its other cards there, so every card core draws under a reply shows in the
+theme, a card core adds later included, with no new release of the theme:
+
+- `skip` what the theme draws itself (a theme that places `BriefCard`, `SuggestionCard`, `CalibrationCard` or its own
+  chips under a reply skips those kinds), as one constant, so the list is the same on every render;
+- give `onReply` on the conversation's newest message only, sending with the controller's `send` as the composer does;
+  a false answer (a turn still running) gives the chips back;
+- ask `replyWordsAreInExtras(message, skip)` with the same `skip` before drawing `message.text`, and leave the words
+  out when it is true: the card already holds them;
+- give the groups the theme's spacing through `className`, and never wrap `ReplyExtras` in an element of its own
+  with padding, a border or a gap: it often draws nothing, and the wrapper would stay as an empty box. The class lands
+  on each group's wrapper, the reply chips' row included, so a class that lays its children out in a column stacks
+  the chips when the host draws them.
+
+```tsx
+const SKIP: readonly ReplyExtraKind[] = ['brief', 'suggestion', 'reply_chips']
+
+const words = replyWordsAreInExtras(message, SKIP) ? '' : message.text
+// ... the reply's words and the theme's own cards, then:
+<ReplyExtras message={message} skip={SKIP} onReply={newest ? chat.send : undefined} className={styles.cards} />
+```
 
 An approval card's payload may carry `approval_view` (SDK 1.3.0): the host's card then shows who asked, the exact action,
 its target, its preview and the rule that asked before its buttons, and answers keys 1 (refuse) and 3 (allow once) while
@@ -245,7 +271,7 @@ shows by default and `brief=off` (the toolbar's Brief today) shows the day witho
 
 ### In a theme's tests
 
-`@automatos/theme-harness/host` fakes the 1.3.0 and 1.4.0 names with controls a test sets and reads back
+`@automatos/theme-harness/host` fakes the 1.3.0, 1.4.0 and 1.6.0 names with controls a test sets and reads back
 ([theme-harness](../packages/theme-harness/README.md)); `host.reset()` puts each back:
 
 | To test | Set it with | Read back |
@@ -258,6 +284,7 @@ shows by default and `brief=off` (the toolbar's Brief today) shows the day witho
 | The person's rating (1.4.0) | `host.setBriefRating(brief.state_hash, 'up')` (`'down'`, or `null`, the default) | `useRateBrief(brief.state_hash).rating` and `BriefCard`'s thumbs; each `useRateBrief` post in `host.pageRuns()` as the body core sends, `{state_hash, rating}` with 1 for up and -1 for down (`BriefFeedbackBody`), and each press of `BriefCard`'s thumbs in `host.cardActions()` |
 | A message's parts (1.4.0) | a stored message's `parts` in the conversations a test sets (`host.setConversations`); or `AUTO_THREAD`, a made-up Auto thread whose messages carry a `brief@1`, a `suggestion@1` and a `reply_chips@1` part: `host.setConversations(AUTO_THREAD)`, then `host.setSearchParams('chatId=' + AUTO_THREAD_CHAT_ID)` | `message.knownParts` |
 | The cards' presses | | `host.cardActions()` (Start and Hide go through the area's hooks) |
+| What a reply carries (1.6.0) | `host.setReplyWordsInExtras(true)` (or a function of the message and `skip`; false, the default) for what `replyWordsAreInExtras` answers | `[data-reply-extras]`, a hidden marker the fake `ReplyExtras` draws under each of Auto's replies with `data-message-id`, `data-skip` and `data-on-reply`; `host.replyExtrasDrawn()`, the props of each render (call its `onReply` to test a chip); `host.replyWordsAsked()` |
 
 ## Page areas
 

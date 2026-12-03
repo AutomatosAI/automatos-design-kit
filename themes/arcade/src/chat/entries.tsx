@@ -6,6 +6,7 @@ import { deliverableHref, isDeliverableId } from '../deliverables/links'
 import { Choices, ReplyCards } from './cards'
 import { eventLines, itemKindOf, KIND_WORDS } from './lines'
 import { replyDeliverables } from './reply'
+import { ArcadeReplyExtras, wordsInExtras } from './reply-extras'
 import styles from './chat.module.css'
 import ui from '../ui/ui.module.css'
 
@@ -13,7 +14,9 @@ import ui from '../ui/ui.module.css'
  * The story's entries (the design's story window): YOU for your lines, AUTO for Auto's, ★ for what a reply did, an
  * ITEM RECEIVED window for each Deliverable it made, and the host's approval cards under "! A CHOICE AWAITS". A
  * reply's words are the host's Markdown, drawn by the host's sanitising renderer with raw HTML dropped. The reply the
- * dialogue box is saying keeps its words there; the story shows the rest of it.
+ * dialogue box is saying keeps its words there; the story shows the rest of it. Arcade 1.2.0: after the host's other
+ * cards, the host's cards for what the reply carries (reply-extras.tsx); when one of them holds his words, the entry
+ * leaves them out.
  */
 
 export const YOU = 'You'
@@ -112,6 +115,8 @@ export interface AutoEntryProps {
   readonly onRetry?: () => void
   /** Used-up credits blocked this turn: the host's banner says so instead. */
   readonly failureHidden?: boolean
+  /** Sends a reply from the host's cards under this reply as your message: the newest message only. */
+  readonly onReply?: (text: string) => boolean
 }
 
 function Failure({ message, onRetry }: { readonly message: string; readonly onRetry?: () => void }) {
@@ -127,9 +132,10 @@ function Failure({ message, onRetry }: { readonly message: string; readonly onRe
   )
 }
 
-export function AutoEntry({ message, words, onRetry, failureHidden = false }: AutoEntryProps) {
+export function AutoEntry({ message, words, onRetry, failureHidden = false, onReply }: AutoEntryProps) {
   const failure = message.error?.message ?? message.savedError
-  const showWords = words && message.savedError === null && message.text.trim().length > 0
+  const hasWords = message.savedError === null && message.text.trim().length > 0
+  const showWords = words && hasWords && !wordsInExtras(message)
   return (
     <article className={styles.entry} aria-label={`${AUTO} said`} data-ai-generated="true">
       <Lines lines={message.provenance ? [message.provenance] : []} mark="★" tone="event" />
@@ -146,6 +152,7 @@ export function AutoEntry({ message, words, onRetry, failureHidden = false }: Au
       ))}
       <Choices approvals={message.approvals} />
       <ReplyCards message={message} />
+      <ArcadeReplyExtras message={message} onReply={onReply} />
       <Lines lines={message.limitReached ? [message.limitReached] : []} mark="!" tone="notice" />
       {failure && !failureHidden && !message.writing ? <Failure message={failure} onRetry={onRetry} /> : null}
       <Lines lines={message.stopped ? [STOPPED] : []} mark="!" tone="notice" />

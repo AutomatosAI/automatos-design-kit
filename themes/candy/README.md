@@ -53,6 +53,13 @@ box), inside the host's `AiLabelFence`; the voice button sits beside it, outside
 is the host's, drawn by the host at the foot of the window: every page keeps that corner clear, and on a phone the tab
 bar floats above it.
 
+From 1.2.0, on SDK 1.6.0, the host's own cards for what a reply carries stand in Auto's reply after its ticket and
+withdraw cards, each in the host's type at a host card's width (`src/chat/reply-extras.tsx`, the `cards` area's
+`ReplyExtras`): the brief and suggestions he posts, a "Connect <App>" card, the calibration card, the follow-up lines
+and his reply chips. Candy draws none of these itself, so it skips none. On the conversation's newest message only,
+they send through the message box's own send. When one of them holds the reply's words (`replyWordsAreInExtras`), the
+reply draws no bubble for them.
+
 ## Looks
 
 Six knobs (`looks/schema.json`): palette (Blush, Lilac, Night bloom), card colours (Mixed, One colour), gradient (Soft,

@@ -14,7 +14,8 @@ import ui from '../ui/ui.module.css'
  * foot. It follows the newest line while Auto answers unless you scrolled up to read, and a new message follows
  * again. While Auto has been asked and his reply hasn't begun, his face and "Auto is writing" stand at the foot.
  * Under the conversation: approvals whose reply left it, a turn that failed before a reply began, and a Mission
- * Auto suggests once his answer is complete.
+ * Auto suggests once his answer is complete. Candy 1.2.0: the newest reply's host cards send through `onReply`, the
+ * message box's own send.
  */
 
 export const THREAD_LABEL = 'Conversation with Auto'
@@ -101,6 +102,8 @@ export interface ThreadProps {
   /** The phone's layout (P2): no faces, Auto's words on the window colour. */
   readonly phone: boolean
   readonly onRetry: () => void
+  /** Sends a reply from the host's cards under the newest reply, as the message box does. */
+  readonly onReply: (text: string) => boolean
 }
 
 function Entry({ message, newest, props }: { readonly message: HostChatMessage; readonly newest: boolean; readonly props: ThreadProps }) {
@@ -112,6 +115,7 @@ function Entry({ message, newest, props }: { readonly message: HostChatMessage; 
       moving={props.moving}
       onRetry={newest ? props.onRetry : undefined}
       failureHidden={newest && props.chat.trialExhausted}
+      onReply={newest ? props.onReply : undefined}
     />
   )
 }

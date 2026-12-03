@@ -6,9 +6,13 @@
  * brief, a suggestion, a readiness answer or a calibration is read as the host reads one off the wire (wire.ts), so a
  * row, an item or a line that isn't one is left out, and a value of the wrong kind throws a TypeError naming the card
  * and the prop, in the SDK's words.
+ *
+ * SDK 1.6.0 adds ReplyExtras' `skip` (checkedSkip), after the same file at 1ebaa9f453cb3cec4e918beade491a1e80a7e219:
+ * the names it knows are kept, any other entry is ignored, and a `skip` that is no list throws.
  */
 import type {
-  Brief, Calibration, CalibrationLine, CalibrationSource, Readiness, ReadinessItem, Retry, Suggestion, SuggestionCardVariant,
+  Brief, Calibration, CalibrationLine, CalibrationSource, Readiness, ReadinessItem, ReplyExtraKind, Retry, Suggestion,
+  SuggestionCardVariant,
 } from '@automatos/theme-sdk'
 import { briefOf, readinessOf, recordOf, suggestionOf, textOf } from './wire.ts'
 
@@ -130,4 +134,18 @@ export function checkedCalibration(value: unknown): Calibration {
 export function checkedChips(value: unknown): readonly string[] {
   if (!Array.isArray(value)) throw rejected('ReplyChips', 'chips to be a list of short answers')
   return value.filter((chip): chip is string => typeof chip === 'string')
+}
+
+/** The kinds of card a reply can carry beyond its words, in the order core's ReplyExtras draws them. */
+export const REPLY_EXTRA_KINDS: readonly ReplyExtraKind[] = Object.freeze([
+  'brief', 'suggestion', 'connect_app', 'calibration', 'follow_up', 'reply_chips',
+])
+const NOTHING_SKIPPED: readonly ReplyExtraKind[] = Object.freeze([])
+
+/** The kinds ReplyExtras leaves out: the known names in `skip`, in REPLY_EXTRA_KINDS' order; throws when it is no list. */
+export function checkedSkip(value: unknown, card: string): readonly ReplyExtraKind[] {
+  if (value === undefined) return NOTHING_SKIPPED
+  if (!Array.isArray(value)) throw rejected(card, `skip to be a list of ${REPLY_EXTRA_KINDS.join(', ')}`)
+  const items: readonly unknown[] = value
+  return Object.freeze(REPLY_EXTRA_KINDS.filter((kind) => items.includes(kind)))
 }

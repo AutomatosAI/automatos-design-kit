@@ -14,7 +14,8 @@ import styles from './transcript.module.css'
  * themes/play/src/components/play/chat/message-list.tsx, Play 1.1.1). What follows the conversation (a turn that
  * failed before a reply began, a Mission Auto suggests) sits under the list, inside the scroll. Before anything is
  * said there is no list: the empty chat (empty-chat.tsx) stands in its place. HUD 1.3.0: Auto's reply chips under the
- * conversation's newest message while it is his (`onReply` sends a chip's words as your message).
+ * conversation's newest message while it is his (`onReply` sends a chip's words as your message). HUD 1.6.0: the
+ * same send goes to the host's cards under the newest message (`onCardReply`, auto-reply.tsx).
  */
 
 export const CONVERSATION_LABEL = 'Conversation'
@@ -84,7 +85,7 @@ export interface TranscriptProps {
   readonly after?: ReactNode
   /** Shown in the list's place before anything is said: the empty chat's line by default. */
   readonly empty?: ReactNode
-  /** Sends a reply chip's words as your message; without it no chips are drawn. */
+  /** Sends a reply chip's words, or a host card's reply, as your message; without it no chips are drawn. */
   readonly onReply?: (text: string) => boolean
 }
 
@@ -108,6 +109,7 @@ function MessageList({ messages, streaming, onRetry, trialBlocked = false, onRep
               snagHidden={trialBlocked && message.id === newest}
               recent={recent.has(message.id)}
               onReply={message.id === chipsOn ? onReply : undefined}
+              onCardReply={message.id === newest ? onReply : undefined}
             />
           )}
         </li>
