@@ -5,8 +5,9 @@
  * on its own. Pure data and helpers, no React; the routes stay in the menu, never a second list
  * here. PRD-261 A-14f: the core only through '@automatos/theme-sdk'.
  */
-import { LOOKS_HREF, resolveActiveNavId, type CoreNav, type CoreNavItem } from '@automatos/theme-sdk'
+import { LOOKS_HREF, resolveActiveNavChildId, resolveActiveNavId, type CoreNav, type CoreNavChild, type CoreNavItem } from '@automatos/theme-sdk'
 
+import type { ActiveIds } from './play-sub-entries'
 import { PLAY_CONVERSATIONS_HREF } from './play-routes'
 
 export interface PlayNavItem {
@@ -15,6 +16,8 @@ export interface PlayNavItem {
   readonly href: string
   /** Opens in a new tab (Docs). */
   readonly external?: boolean
+  /** Play 1.7.0: the item's sub-entries as the SDK gives them (SDK 1.8.0); absent when it has none. */
+  readonly children?: readonly CoreNavChild[]
 }
 
 export interface PlayNavGroup {
@@ -37,8 +40,9 @@ export const PLAY_LOOK_ITEM: PlayNavItem = { id: 'looks', label: 'Look', href: L
 const CONVERSATIONS_FOLLOW = 'chat'
 const LOOK_GROUP_ID = 'look'
 
-function toPlayItem({ id, label, href, external }: CoreNavItem): PlayNavItem {
-  return external ? { id, label, href, external } : { id, label, href }
+function toPlayItem({ id, label, href, external, children }: CoreNavItem): PlayNavItem {
+  const base: PlayNavItem = external ? { id, label, href, external } : { id, label, href }
+  return children !== undefined && children.length > 0 ? { ...base, children } : base
 }
 
 /** 'OPERATIONS' → 'Operations': the sidebar sets it in small caps itself. */
@@ -75,4 +79,14 @@ export function resolvePlayActiveId(pathname: string): string | null {
   if (isUnder(pathname, PLAY_CONVERSATIONS_ITEM.href)) return PLAY_CONVERSATIONS_ITEM.id
   if (isUnder(pathname, PLAY_LOOK_ITEM.href)) return PLAY_LOOK_ITEM.id
   return resolveActiveNavId(pathname)
+}
+
+/**
+ * Play 1.7.0: the active item (Play's own rule, above) and, when that is a core item with children, the child the host
+ * names for the path. Play's own items have no children, so the host is asked only where it can answer.
+ */
+export function resolvePlayActiveIds(pathname: string, nav: PlayNav): ActiveIds {
+  const itemId = resolvePlayActiveId(pathname)
+  const hasChildren = nav.groups.some((group) => group.items.some((item) => item.id === itemId && item.children !== undefined))
+  return { itemId, childId: hasChildren ? resolveActiveNavChildId(pathname) : null }
 }

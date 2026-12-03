@@ -5,10 +5,11 @@ import { CHAT_HREF, HeaderUtilities, openGlobalSearch, useHealth, useHostPathnam
 
 import { ConnectionPill } from './connection-pill'
 import { focusables, trapKey } from './focus-trap'
+import { MainNav } from './main-nav'
 import styles from './phone.module.css'
-import { resolvePlayActiveId } from './play-nav'
+import { resolvePlayActiveIds } from './play-nav'
 import sidebar from './play-sidebar.module.css'
-import { FooterList, MAIN_NAV_LABEL, NavGroupList, NewChatButton, RecentList, usePlayNav } from './sidebar-parts'
+import { FooterList, NewChatButton, RecentList, usePlayNav } from './sidebar-parts'
 import type { PhoneMenuState } from './use-phone-menu'
 
 /**
@@ -47,18 +48,14 @@ function useFocusOnOpen(open: boolean) {
 function MenuLists() {
   const pathname = useHostPathname()
   const nav = usePlayNav()
-  const activeId = resolvePlayActiveId(pathname)
+  const ids = resolvePlayActiveIds(pathname, nav)
   const backend = useHealth()
   return (
     <>
-      <nav aria-label={MAIN_NAV_LABEL} className={sidebar.navGroups}>
-        {nav.groups.map((group) => (
-          <NavGroupList key={group.id} group={group} activeId={activeId} />
-        ))}
-      </nav>
+      <MainNav nav={nav} ids={ids} />
       <RecentList onChat={pathname === CHAT_HREF} />
       <div className={sidebar.foot}>
-        <FooterList items={nav.footer} activeId={activeId} />
+        <FooterList items={nav.footer} activeId={ids.itemId} />
         <ConnectionPill connection={backend.connection} host={backend.host} />
       </div>
     </>

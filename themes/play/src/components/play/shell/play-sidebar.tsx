@@ -3,9 +3,10 @@
 import { CHAT_HREF, HostLink, useHealth, useHostPathname } from '@automatos/theme-sdk'
 
 import { ConnectionPill } from './connection-pill'
-import { resolvePlayActiveId } from './play-nav'
+import { MainNav } from './main-nav'
+import { resolvePlayActiveIds } from './play-nav'
 import styles from './play-sidebar.module.css'
-import { FooterList, MAIN_NAV_LABEL, NavGroupList, NewChatButton, RecentList, usePlayNav } from './sidebar-parts'
+import { FooterList, NewChatButton, RecentList, usePlayNav } from './sidebar-parts'
 
 /**
  * PRD-260 T-004 — Play's sidebar (Ember mock 01), ported from Automatos Play's
@@ -27,7 +28,7 @@ import { FooterList, MAIN_NAV_LABEL, NavGroupList, NewChatButton, RecentList, us
 export function PlaySidebar() {
   const pathname = useHostPathname()
   const nav = usePlayNav()
-  const activeId = resolvePlayActiveId(pathname)
+  const ids = resolvePlayActiveIds(pathname, nav)
   const backend = useHealth()
   return (
     <aside className={styles.sidebar} aria-label="Sidebar">
@@ -38,15 +39,11 @@ export function PlaySidebar() {
       </HostLink>
       <NewChatButton />
       <div className={styles.scroller}>
-        <nav aria-label={MAIN_NAV_LABEL} className={styles.navGroups}>
-          {nav.groups.map((group) => (
-            <NavGroupList key={group.id} group={group} activeId={activeId} />
-          ))}
-        </nav>
+        <MainNav nav={nav} ids={ids} />
         <RecentList onChat={pathname === CHAT_HREF} />
       </div>
       <div className={styles.foot}>
-        <FooterList items={nav.footer} activeId={activeId} />
+        <FooterList items={nav.footer} activeId={ids.itemId} />
         <ConnectionPill connection={backend.connection} host={backend.host} />
       </div>
     </aside>
