@@ -35,6 +35,8 @@ describe('groupView', () => {
     const view = groupView(GROUP, { itemId: 'things', childId: null }, NO_CHOICES)
     expect(view).toMatchObject({ isPage: true, holdsPage: false, hasSubEntries: true, open: true, href: '/things' })
     expect(view.subEntries.map((entry) => entry.isPage)).toEqual([false, false])
+    // An id that names none of its sub-entries is no child matching: the item is still the page.
+    expect(groupView(GROUP, { itemId: 'things', childId: 'things/nowhere' }, NO_CHOICES)).toMatchObject({ isPage: true, holdsPage: false })
   })
 
   it('holds the page when a child is the page: open by itself, the child the page, the item not', () => {

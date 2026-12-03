@@ -52,13 +52,16 @@ export function groupView(item: ItemWithChildren, ids: ActiveIds, choices: OpenC
   const hasSubEntries = children.length > 0
   const active = ids.itemId === item.id
   const chosen = hasChoice(choices, item.id) ? choices[item.id] : active
+  const subEntries = children.map((child) => ({ ...child, isPage: active && ids.childId === child.id }))
+  // The item holds the page only when one of its own sub-entries is it: an id that names none leaves the item the page.
+  const holdsPage = subEntries.some((sub) => sub.isPage)
   return {
-    isPage: active && ids.childId === null,
-    holdsPage: active && ids.childId !== null,
+    isPage: active && !holdsPage,
+    holdsPage,
     hasSubEntries,
     open: hasSubEntries && chosen,
     href: hasSubEntries ? children[0].href : item.href,
-    subEntries: children.map((child) => ({ ...child, isPage: active && ids.childId === child.id })),
+    subEntries,
   }
 }
 

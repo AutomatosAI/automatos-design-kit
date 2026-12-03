@@ -50,18 +50,21 @@ export function groupView(item: GroupItem, ids: ActiveIds, choices: OpenChoices)
   const children = item.children ?? []
   const active = ids.itemId === item.id
   const hasSubEntries = children.length > 0
+  const subEntries = children.map((child) => ({
+    id: child.id,
+    label: child.label,
+    href: child.href,
+    isPage: active && ids.childId === child.id,
+  }))
+  // The item holds the page only when one of its own sub-entries is it: an id that names none leaves the item the page.
+  const holdsPage = subEntries.some((entry) => entry.isPage)
   return {
-    isPage: active && ids.childId === null,
-    holdsPage: active && ids.childId !== null,
+    isPage: active && !holdsPage,
+    holdsPage,
     hasSubEntries,
     open: hasSubEntries && (choiceFor(choices, item.id) ?? active),
     href: children[0]?.href ?? item.href,
-    subEntries: children.map((child) => ({
-      id: child.id,
-      label: child.label,
-      href: child.href,
-      isPage: active && ids.childId === child.id,
-    })),
+    subEntries,
   }
 }
 

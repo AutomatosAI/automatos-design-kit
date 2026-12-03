@@ -203,7 +203,9 @@ with `useChatController`'s `send` ([contract.md](contract.md#the-hosts-parts)).
 
 **Under each reply (SDK 1.6.0).** A theme that draws its own chat page (`engines.sdk` `^1.6.0`) places `ReplyExtras`
 once under each of Auto's replies, after its other cards there, so every card core draws under a reply shows in the
-theme, a card core adds later included, with no new release of the theme:
+theme, a card core adds later included, with no new release of the theme. The first such card is the key card: one
+for each model provider the reply asked the person to add a key for, after the "Connect <App>" cards. No kind names it
+yet, so `skip` cannot leave it out. When placing `ReplyExtras`:
 
 - `skip` what the theme draws itself (a theme that places `BriefCard`, `SuggestionCard`, `CalibrationCard` or its own
   chips under a reply skips those kinds), as one constant, so the list is the same on every render;

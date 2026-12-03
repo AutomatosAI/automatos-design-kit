@@ -8,6 +8,10 @@ import type { RosterAgent } from '@automatos/theme-sdk'
  * stored `active`, else Paused for any other stored status (`inactive`, `training`, `paused`). The status pills split
  * the Roster by that word: All, Active, Paused, and Needs attention (the agents that read Error), offered only while
  * its count is above zero.
+ *
+ * Where it stops short of core, because the SDK's `RosterAgent` has no field for it: core also reads Error for an
+ * agent whose model cannot answer (a second read of its own), and its search matches an agent's tools, skills and
+ * plugins, where this one matches its tags.
  */
 
 export const AGENTS_ROUTE = '/agents'
@@ -91,7 +95,7 @@ export function categoryOf(agent: Pick<RosterAgent, 'marketplace_category' | 'ag
   return agent.marketplace_category || agent.agent_type || CUSTOM_CATEGORY
 }
 
-/** The words a search matches: the name, the job title, the category and the tags. */
+/** The words a search matches: the name, the job title, the category and the tags (core's: its capabilities). */
 function wordsOf(agent: RosterAgent): string[] {
   return [agent.name, agent.job_title ?? '', categoryOf(agent), ...(agent.tags ?? [])].filter(Boolean)
 }
