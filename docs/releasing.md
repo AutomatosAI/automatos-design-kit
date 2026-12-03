@@ -145,9 +145,12 @@ Marketplace verifies it again against its own copy of the keys before it stores 
 
 ## 5. The keys file
 
-`keys/theme-signing.json` is `{"schema":1,"keys":[{keyId, spki, status, added}]}`, `status` one of `active`, `retired`
-and `revoked`. It holds one key: Automatos's theme-signing key, `ed25519:e138b6d0fa7aaaf3`, active, added 2026-10-26.
-If it held no active key, no signature would verify: the publish run stops at its verify step, and `theme-release.yml`
+`keys/theme-signing.json` is `{"schema":1,"keys":[{keyId, spki, status, added, signs?}]}`, `status` one of `active`,
+`retired` and `revoked`. `signs` is optional and says what the key signs: a list of `themes` and `modules`, each at most
+once and at least one. A key without it signs themes only. A key that does not sign themes vouches for no theme: the
+check here treats it as no key at all, as core does. It holds one key: Automatos's theme-signing key,
+`ed25519:e138b6d0fa7aaaf3`, active, added 2026-10-26, with no `signs`.
+If it held no active key that signs themes, no signature would verify: the publish run stops at its verify step, and `theme-release.yml`
 stops when a committed signature is there to check. A change to the keys is a pull request to `main`, with the same
 bytes in core's `orchestrator/services/themes/data/signing-keys.json` ([OFFICIAL-LISTING.md](OFFICIAL-LISTING.md),
 "Rotate and revoke").

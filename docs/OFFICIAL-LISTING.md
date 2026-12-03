@@ -128,7 +128,9 @@ workflow may name either; the root tests enforce it. The Marketplace's side is i
 The signing key's public half is in `keys/theme-signing.json` here and in the core repo's
 `orchestrator/services/themes/data/signing-keys.json`, the two files identical:
 `{"keyId": "ed25519:<16 hex>", "spki": "<base64>", "status": "active", "added": "<YYYY-MM-DD>"}`. Both hold
-Automatos's theme-signing key, `ed25519:e138b6d0fa7aaaf3`, active since 2026-10-26.
+Automatos's theme-signing key, `ed25519:e138b6d0fa7aaaf3`, active since 2026-10-26. An entry may also say what its
+key signs, `"signs": ["themes"]`, `["modules"]` or both; one that does not signs themes only. The file is core's, so
+it can come to hold a key that signs modules: that key verifies no theme, here or in core.
 
 ## Rotate and revoke
 

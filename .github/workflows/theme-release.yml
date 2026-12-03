@@ -19,7 +19,8 @@ name: Theme release
 # in its own summary (.sha256.json). If the tagged commit holds themes/<slug>/signatures/<v>.sig.json,
 # scripts/sign/verify.ts checks it against the package just built and the release carries it too.
 #
-# keys/theme-signing.json holds Automatos's theme-signing key. If it holds no active key, no signature can
+# keys/theme-signing.json holds Automatos's theme-signing key. If it holds no active key that signs themes (a key
+# without "signs" does; one marked for modules only does not), no signature can
 # verify: a run with one to check stops with that reason and attaches nothing. No secrets: the job uses its own
 # token, with contents: write for the release and nothing else. GitHub does not evaluate path filters for tag
 # pushes, so every tag that looks like <slug>-v<version> runs the job, and the job refuses one TAG_PATTERN doesn't
@@ -142,13 +143,13 @@ jobs:
         if: steps.signature.outputs.found == 'true'
         shell: bash
         run: |
-          active=$(node -p 'const held = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).keys; Array.isArray(held) ? held.filter((key) => key !== null && key.status === "active").length : 0' "$KEYS" 2> /dev/null) || {
+          active=$(node -p 'const held = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).keys; Array.isArray(held) ? held.filter((key) => key !== null && key.status === "active" && (key.signs === undefined || (Array.isArray(key.signs) && key.signs.includes("themes")))).length : 0' "$KEYS" 2> /dev/null) || {
             echo "::error::$KEYS_FILE can't be read as a keys file, so no signature can be verified and none is attached"; exit 1; }
           if [ "$active" -eq 0 ]; then
-            echo "::error::No signing key yet: $KEYS_FILE holds no active key, so no signature can be verified and none is attached. Publish the production key's public half there first (a pull request to main)."
+            echo "::error::No signing key yet: $KEYS_FILE holds no active key that signs themes, so no signature can be verified and none is attached. Publish the production key's public half there first (a pull request to main)."
             exit 1
           fi
-          echo "$KEYS_FILE holds $active active signing key(s)."
+          echo "$KEYS_FILE holds $active active theme-signing key(s)."
 
       - name: Verify the signature
         if: steps.signature.outputs.found == 'true'
