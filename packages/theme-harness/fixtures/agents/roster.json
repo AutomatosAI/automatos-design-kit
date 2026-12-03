@@ -12,7 +12,6 @@
       "web search",
       "comparison"
     ],
-    "priority_level": "normal",
     "is_system_agent": false,
     "slug": "scout",
     "marketplace_category": null,
@@ -34,7 +33,6 @@
       "writing",
       "social"
     ],
-    "priority_level": "normal",
     "is_system_agent": false,
     "slug": "quill",
     "marketplace_category": null,
@@ -55,7 +53,6 @@
     "tags": [
       "invoices"
     ],
-    "priority_level": "low",
     "is_system_agent": false,
     "slug": "ledger",
     "marketplace_category": null,
@@ -74,7 +71,6 @@
     "agent_type": "code",
     "status": "error",
     "tags": [],
-    "priority_level": "high",
     "is_system_agent": false,
     "slug": "patch",
     "marketplace_category": null,

@@ -76,8 +76,13 @@ draws there ([mascot-placement.md](mascot-placement.md)).
 ## `/agents`: Agents
 
 - Core files: `app/agents/page.tsx`, `components/agents/studio/agent-management-studio.tsx`.
-- SDK: `pages/agents` (`useAgents`, `useAgentStats`).
+- SDK: `pages/agents` (`useAgents`, `useAgentStats`). Since SDK 1.8.0 a roster agent carries no `priority_level`, and
+  the core page draws no counts (`useAgentStats` stays, for a theme's own page).
 - Slots: none under Studio. Classic base, the page header.
+- Sub-pages: Roster (`/agents`), Org Chart (`/agents/org-chart`) and Skills (`/agents/skills`), the menu item's
+  `children`. Under a theme whose `engines.sdk` starts at 1.8.0 or later the core page leaves out its own tab row for
+  them, and the theme's frame is the way to reach them ([sdk.md](sdk.md#sub-entries-sdk-180)); under a lower range it
+  keeps the row.
 
 ## `/documents`: Knowledge
 
@@ -85,6 +90,10 @@ draws there ([mascot-placement.md](mascot-placement.md)).
 - SDK: `pages/documents` (`useDocuments`, `useDocumentStats`, upload, delete, teams, cloud connections and their
   sync, the database sources).
 - Slots: the page header under both bases.
+- Sub-pages: Documents (`/documents`), Database (`/documents/database`), CodeGraph (`/documents/codegraph`), Knowledge
+  Graph (`/documents/knowledge-graph`) and Memory (`/documents/memory`), the menu item's `children`. Under a theme whose
+  `engines.sdk` starts at 1.8.0 or later the core page leaves out its own tab row for them, and the theme's frame is
+  the way to reach them ([sdk.md](sdk.md#sub-entries-sdk-180)); under a lower range it keeps the row.
 
 ## `/playbooks`: Playbooks
 

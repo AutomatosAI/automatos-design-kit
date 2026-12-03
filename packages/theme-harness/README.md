@@ -180,6 +180,21 @@ function of the message and the kinds skipped; false until set, so a theme draws
 a `skip` that is no list, and keeps each question (`host.replyWordsAsked()`: the message's id and the kinds skipped).
 `test/sdk-1.6.0.test.tsx` holds them.
 
+SDK 1.7.0 adds only optional fields to the chat area (a message's `author`, a conversation's `kind` and `members`), which
+core's chat area never sets on a person's own chats, so the harness's chat fakes set none and nothing changed here.
+
+SDK 1.8.0 adds the menu's sub-entries to the navigation area (`src/internal/core-menu.ts`, after core's
+`core_menu/entries.py` and `lib/menu/active.ts`). `useCoreNav()` gives Agent Management (`agents`) and Knowledge Base
+(`kb`) their `children` as core's menu serves them, each `{ id, label, href }` and frozen: Roster (`/agents`), Org Chart
+(`/agents/org-chart`) and Skills (`/agents/skills`); Documents (`/documents`), Database (`/documents/database`),
+CodeGraph (`/documents/codegraph`), Knowledge Graph (`/documents/knowledge-graph`) and Memory (`/documents/memory`).
+No other item carries `children`. `resolveActiveNavChildId(pathname)` is core's rule: within the item
+`resolveActiveNavId` names, the child whose address is the longest match (equal to it, or below it at a `/`), else
+null; `/agents`, `/agents/new` and `/agents/12` give `agents/roster`, and an item without children gives null. Both
+read the harness's own menu, whatever `host.setCoreNav` set; a menu set there is drawn as given, its items' `children`
+included. A roster agent no longer carries `priority_level` (the type dropped it, and so did `fixtures/agents`).
+`test/sdk-1.8.0.test.tsx` holds them.
+
 ## The fake host
 
 `host` (`@automatos/theme-harness/host`, `src/host.ts`) sets what the host would say and reads back what a theme
@@ -193,7 +208,7 @@ not set up), no calibration offered and the brief not being read (no row of it),
 | Area | Controls | Read back |
 |---|---|---|
 | context | `setWorkspace`, `setRole`, `setEdition`, `setTrial`, `setHealth`, `setOnline`, `setReducedMotion`, `setTone`, `setWidth`, `setMinWidth` | `healthChecks()` |
-| navigation | `setPathname`, `setSearchParams`, `setCoreNav` | `navigations()`: router calls and followed links |
+| navigation | `setPathname`, `setSearchParams`, `setCoreNav` (SDK 1.8.0: items may carry `children`) | `navigations()`: router calls and followed links |
 | notices | | `notices()`, `dismissals()` |
 | events | `emitHostEvent` | `globalSearchOpens()` |
 | looks | `setLooks` (a look runtime, its check, its default look and its forced tone) | through `useLook` and `listLooks` |

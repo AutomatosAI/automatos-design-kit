@@ -2,7 +2,7 @@
 
 `@automatos/theme-sdk` is the one module a theme imports from the host. The host serves it through its import map
 at run time, so a theme never bundles it; the kit vendors its type declarations in
-[`packages/theme-sdk`](../packages/theme-sdk/README.md) (version 1.6.0). Everything a theme reads of the app, and
+[`packages/theme-sdk`](../packages/theme-sdk/README.md) (version 1.8.0). Everything a theme reads of the app, and
 everything it asks the app to do, goes through these names: no `fetch`, no `@/…` import, no `next/*`, no browser
 storage of its own ([pitfalls.md](pitfalls.md)).
 
@@ -46,11 +46,48 @@ gives a fake of every name ([its README](../packages/theme-harness/README.md)).
 | `useHostRouter` | `push`, `replace`, `back`, `refresh`, `prefetch`, for paths inside the app only. |
 | `useHostPathname` | The current path, without the query string. |
 | `useHostSearchParams` | The query string, read only. |
-| `useCoreNav` | The host's menu for this caller (after the edition, role and plan filters): `primary` and `footer` items. |
+| `useCoreNav` | The host's menu for this caller (after the edition, role and plan filters): `primary` and `footer` items. SDK 1.8.0: an item may carry `children`, its sub-entries in order (`id`, `label`, `href`; never an empty list, and absent when it has none): Agent Management's Roster, Org Chart and Skills, and Knowledge Base's Documents, Database, CodeGraph, Knowledge Graph and Memory. |
 | `resolveActiveNavId` | The id of the menu item a path belongs to, or null. |
+| `resolveActiveNavChildId` | SDK 1.8.0: the id of the sub-entry a path belongs to, within the item `resolveActiveNavId` names (the child whose address is the longest match), or null: that item has no `children`, none matches, or no menu is known yet. A sub-entry carries no `match` of its own: ask this. |
 | `chatHref`, `missionHref`, `ticketHref`, `questionHref` | The path to one chat, Mission, board ticket, or question. |
 | `CHAT_HREF`, `DELIVERABLES_HREF`, `DELIVERABLE_EXPLORER_HREF`, `BOARD_HREF`, `QUESTIONS_HREF`, `LOOKS_HREF`, `LOOK_STYLE_HREF` | The paths of the chat, the Deliverables page and its file explorer, the Command Center's board and questions tabs, the look editor and the style sheet. |
 | `DELIVERABLE_PARAM` | The query parameter that opens one Deliverable on the Deliverables page. |
+
+### Sub-entries (SDK 1.8.0)
+
+The host cannot see what a frame draws, so it goes by `engines.sdk`. Under a theme whose range starts at 1.8.0 or later
+(`^1.8.0`), the Agent Management and Knowledge Base pages leave out their own tab rows; under a lower range they keep
+them. So a theme that asks for `^1.8.0` must draw each item's `children` in its menu, on every layout it has (its
+desktop frame and its phone menu): the menu is then the only way to reach Org Chart, Skills and the Knowledge Base
+sections. Draw them in the theme's own menu look; core's sidebar is the reference.
+
+- An item without `children` is drawn as before.
+- An item with `children` is a group. Its name is a link to its **first child's** `href` (not the item's own), and
+  following it opens the group. Beside the name, a separate toggle opens and closes the group and does nothing else: a
+  `<button type="button">` with `aria-expanded`, `aria-controls` naming the list it controls, and the name of what a
+  press does (`Show <label> pages` when closed, `Hide <label> pages` when open). It never navigates and never closes
+  a phone menu.
+- The children are a list (`ul > li > a`, one link per child), indented under the item, in the theme's link style a
+  step quieter than a top-level item. A closed group keeps the list in the document with `hidden`, so `aria-controls`
+  always resolves. Derive the ids from the item's id, so none is repeated.
+- Which is the page: ask `resolveActiveNavId(pathname)` for the item and `resolveActiveNavChildId(pathname)` for the
+  child. The active child carries `aria-current="page"` and the theme's active marker. The item that holds it is marked
+  more quietly (no fill: an accent text colour or an accent bar) and, for a screen reader, with a visually hidden
+  ", current section" after its name; it does not carry `aria-current`. An active item with children whose child is
+  null is drawn as the page, as an item without children is.
+- Open or closed: a group is open by itself while it is the active item. The person's toggle wins while they move
+  between that item's own pages; when the active item changes, the item now active drops the person's choice and opens
+  by itself again. Opening one group never closes another. The choice is view state in the menu component, never
+  stored (no browser storage, no `storage` area).
+- Keyboard: tab order is the document's, name, toggle, then the children when open. A menu with arrow keys stops on the
+  group's name, its toggle and each visible child, never a child of a closed group.
+- On a phone, the same group with the same rules: each name, toggle and child at least 44 CSS pixels high and the
+  toggle at least 44 wide. Following a link closes the menu; pressing the toggle leaves it open.
+
+```ts
+const itemId = resolveActiveNavId(pathname)
+const childId = resolveActiveNavChildId(pathname)
+```
 
 ## `notices`
 
@@ -112,6 +149,13 @@ the host's chat page under a theme that owns `/chat`, as `repo`, `runtime` and `
 `setPlanMode(on)` are the host's one Plan switch (research and a plan, nothing run), the same one Studio's Plan button
 and a `/chat?mode=plan` link set; turning it on turns Mission mode off, and anything but true or false throws. The next
 message goes with both, and the host's AI label names the agent while it answers.
+
+**Several authors (SDK 1.7.0).** For conversations of several people and agents, with no new name and every field
+optional: a message may carry `author` (`HostChatAuthor`: `type` `user` or `agent`, `id`, `name`), and a conversation
+`kind` (`HostConversationKind`: `user`, `auto` or `room`) and `members` (`HostChatMember`: `type`, `id`, `name`,
+`roomRole`). The chat area reads the person's own chats, never a room, so the host sets none of them today: a message
+with no `author` is the person's own or Auto's reply, as before. Read each only where it is set (`engines.sdk`
+`^1.7.0`). Rooms themselves are the host's page (`/rooms`, [contract.md](contract.md#host-owned-routes)).
 
 ## `deliverables`
 
@@ -271,7 +315,7 @@ shows by default and `brief=off` (the toolbar's Brief today) shows the day witho
 
 ### In a theme's tests
 
-`@automatos/theme-harness/host` fakes the 1.3.0, 1.4.0 and 1.6.0 names with controls a test sets and reads back
+`@automatos/theme-harness/host` fakes the 1.3.0, 1.4.0, 1.6.0 and 1.8.0 names with controls a test sets and reads back
 ([theme-harness](../packages/theme-harness/README.md)); `host.reset()` puts each back:
 
 | To test | Set it with | Read back |
@@ -285,6 +329,7 @@ shows by default and `brief=off` (the toolbar's Brief today) shows the day witho
 | A message's parts (1.4.0) | a stored message's `parts` in the conversations a test sets (`host.setConversations`); or `AUTO_THREAD`, a made-up Auto thread whose messages carry a `brief@1`, a `suggestion@1` and a `reply_chips@1` part: `host.setConversations(AUTO_THREAD)`, then `host.setSearchParams('chatId=' + AUTO_THREAD_CHAT_ID)` | `message.knownParts` |
 | The cards' presses | | `host.cardActions()` (Start and Hide go through the area's hooks) |
 | What a reply carries (1.6.0) | `host.setReplyWordsInExtras(true)` (or a function of the message and `skip`; false, the default) for what `replyWordsAreInExtras` answers | `[data-reply-extras]`, a hidden marker the fake `ReplyExtras` draws under each of Auto's replies with `data-message-id`, `data-skip` and `data-on-reply`; `host.replyExtrasDrawn()`, the props of each render (call its `onReply` to test a chip); `host.replyWordsAsked()` |
+| The menu's sub-entries (1.8.0) | `host.setPathname('/agents/org-chart')` for the page; the harness's menu gives `agents` and `kb` their `children` as core's does, and `host.setCoreNav(nav)` sets a menu of the test's own, `children` included | `useCoreNav()`, `resolveActiveNavId(path)` and `resolveActiveNavChildId(path)` (`/agents`, `/agents/new` and `/agents/12` give `agents/roster`) |
 
 ## Page areas
 
@@ -299,8 +344,8 @@ sent.
 
 | Name | What it is |
 |---|---|
-| `useAgents` | The workspace's agents, as the core roster lists them. SDK 1.5.0: each agent's `configuration`, whose `runtime` `'cli'` marks a session agent (above, `chat`). |
-| `useAgentStats` | The agent counts (total, active, inactive, by type). |
+| `useAgents` | The workspace's agents, as the core roster lists them. SDK 1.5.0: each agent's `configuration`, whose `runtime` `'cli'` marks a session agent (above, `chat`). SDK 1.8.0: `RosterAgent` no longer declares `priority_level` (it never did anything, and it is leaving the API's answers); a theme that reads it no longer compiles against 1.8.0, so delete the read. A theme already built keeps loading. |
+| `useAgentStats` | The agent counts (total, active, inactive, by type). The core page draws no counts; the hook stays for a theme's own page. |
 
 ### `pages/assignments` (`uses`: `pages-assignments`)
 

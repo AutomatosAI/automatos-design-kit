@@ -6,7 +6,7 @@
  * missing and nothing extra. Chat, deliverables and cards are PRD-261 B-02c's fakes over fake fixtures; voice is
  * theme voice's (SDK 1.2.0); proactive, the cards' proactive defaults, BriefVoice and DISPLAY_STATE_LABELS are
  * PRD-268's (SDK 1.3.0), and useRateBrief, a message's knownParts and BriefVoice's onSpeakingRow its Wave K's (SDK 1.4.0);
- * the cards' ReplyExtras and replyWordsAreInExtras are SDK 1.6.0's.
+ * the cards' ReplyExtras and replyWordsAreInExtras are SDK 1.6.0's; navigation's resolveActiveNavChildId is SDK 1.8.0's.
  */
 export { SDK_VERSION, defineTheme, DISPLAY_STATE_LABELS } from './theme.ts'
 export {
@@ -15,7 +15,7 @@ export {
 export {
   BOARD_HREF, QUESTIONS_HREF, CHAT_HREF, DELIVERABLES_HREF, DELIVERABLE_EXPLORER_HREF, DELIVERABLE_PARAM, LOOKS_HREF, LOOK_STYLE_HREF,
   ticketHref, questionHref, missionHref, chatHref, HostLink, useHostRouter, useHostPathname, useHostSearchParams, useCoreNav,
-  resolveActiveNavId,
+  resolveActiveNavId, resolveActiveNavChildId,
 } from './navigation.ts'
 export { notify, dismissNotice } from './notices.ts'
 export { HOST_EVENT_NAMES, onHostEvent, useHostEvent, openGlobalSearch } from './events.ts'

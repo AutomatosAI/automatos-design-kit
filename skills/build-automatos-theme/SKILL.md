@@ -59,7 +59,11 @@ Work one surface at a time, and finish each before the next.
    look editor and a style sheet, even as placeholders.
 4. **The frame** (`frame@1`). It draws around every page, so it renders `children` and the host's `HeaderUtilities`,
    and navigates with `HostLink` and `useHostRouter`. If it draws its own asleep screen, list `asleep@1` and read
-   `useHealth({ poll: true })`. Done when its test shows the page, the header utilities and the menu.
+   `useHealth({ poll: true })`. A theme that asks for `"sdk": "^1.8.0"` draws each menu item's `children` under it, on
+   every layout (desktop and phone), as a group with its own toggle, and marks the one `resolveActiveNavChildId` names:
+   under that range the host's agents and Knowledge Base pages drop their own tab rows
+   ([guides/sdk.md](../../guides/sdk.md#sub-entries-sdk-180)). Done when its test shows the page, the header utilities
+   and the menu.
 5. **The look editor and the style sheet** (`lookEditor@1`, `styleSheet@1`), on `useLook()`. Done when a look can be
    picked, changed, saved, exported and imported in a test on the harness.
 6. **Pages and routes.** Each replaced page reads its SDK page area ([page-inventory.md](../../guides/page-inventory.md));

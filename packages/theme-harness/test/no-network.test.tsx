@@ -1,6 +1,7 @@
 // PRD-261 B-02b (plan §2.2.9): inside the harness the global fetch and XMLHttpRequest throw (src/no-network.ts),
 // and the fake SDK works without them: every hook and function of the areas the harness fakes here answers
-// with nothing refused, SDK 1.3.0's proactive area's among them (and SDK 1.4.0's useRateBrief). B-02c's chat, deliverables and cards fakes hold the
+// with nothing refused, SDK 1.3.0's proactive area's among them (and SDK 1.4.0's useRateBrief, and SDK 1.8.0's
+// resolveActiveNavChildId beside resolveActiveNavId). B-02c's chat, deliverables and cards fakes hold the
 // same rule in their own tests.
 import * as sdk from '@automatos/theme-sdk'
 import { act, render, screen } from '@testing-library/react'
@@ -77,6 +78,7 @@ describe('the fake SDK, with the network refused', () => {
     const answers = [
       sdk.SDK_VERSION, sdk.defineTheme({ register: () => undefined }), sdk.ticketHref(7), sdk.chatHref('c-1'), sdk.missionHref(MISSION),
       sdk.questionHref({ id: 1, subject_type: 'board_task', subject_id: '7' }), sdk.resolveActiveNavId('/chat'),
+      sdk.resolveActiveNavChildId('/agents/skills'),
       sdk.notify({ title: 'Saved' }), sdk.HOST_EVENT_NAMES, sdk.onHostEvent('chat-changed', () => undefined),
       sdk.saveLook(LOOK), sdk.listLooks(), sdk.exportLook(LOOK), sdk.importLook(JSON.stringify(LOOK)), sdk.assetUrl('assets/a.png'),
       sdk.readThemeState('probe'), sdk.writeThemeState('probe', true), sdk.removeThemeState('probe'),
