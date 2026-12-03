@@ -47,6 +47,16 @@ On SDK 1.5.0 (`engines.sdk` `^1.5.0`), under the message box (`components/play/c
   (`/chat?repo=.`), Plan a toggle on the host's Plan switch (`planMode`, `setPlanMode`), Mission a link to Missions
   (`/assignments?tab=missions`), drawn as Play's outlined pills.
 
+## Under each reply (1.6.0)
+
+On SDK 1.6.0 (`engines.sdk` `^1.6.0`), the host's own cards for what a reply carries stand under each of Auto's
+replies, as Studio draws them (`components/play/chat/reply-extras.tsx`, the `cards` area's `ReplyExtras`): a "Connect
+<App>" card when he asks to connect an app, the calibration card, the follow-up lines, and any card the host adds there
+later. They come after his reply's cards and his suggestion cards and before his reply chips, in the suggestions'
+column. Play draws the brief, the suggestions and the reply chips itself, so it skips those kinds (`PLAY_REPLY_SKIP`).
+On the conversation's newest message only, they send through the message box's own send. When one of them holds the
+reply's words (`replyWordsAreInExtras`), the reply leaves its words out.
+
 ## Proactive Auto (1.3.0, 1.4.0)
 
 SDK 1.3.0's `proactive` area (`proactive` in `uses`) and SDK 1.4.0's message parts (`engines.sdk` `^1.4.0`: each

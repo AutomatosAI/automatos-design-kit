@@ -2,6 +2,21 @@
 
 Arcade's versions, newest first. A released version's files never change: a change to them is a new version.
 
+## 1.2.0
+
+What a reply carries, under each of Auto's replies, as Studio draws it. Arcade now needs Automatos with theme SDK
+1.6.0 (`engines.sdk` moves from `^1.5.0` to `^1.6.0`): the `cards` area's `ReplyExtras` and `replyWordsAreInExtras`.
+
+- The host's cards in Auto's story entry, after the ticket and withdraw cards, in the host strip's type at a host
+  card's width: the day's brief and the suggestions he posts into the conversation, the "Connect <App>" card when he
+  asks you to connect an app, the calibration card when he checks what he has learned about you, the follow-up lines,
+  and his reply chips. Arcade draws none of these itself, so the host draws them all. A card the host adds there later
+  shows up with no new Arcade.
+- On the conversation's newest message only, the reply chips and the calibration card's Something's off send through
+  the message box's own send.
+- When one of those cards holds the reply's words (the brief's card and the calibration card do), neither the story
+  nor the dialogue box says them again: the dialogue box says it is your move.
+
 ## 1.1.0
 
 Talk to one agent, and Studio's modes, in Arcade's own chat. Arcade now needs SDK 1.5.0 (`engines.sdk` moves from

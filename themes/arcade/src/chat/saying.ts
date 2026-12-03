@@ -5,7 +5,8 @@ import type { MascotName } from '@automatos/mascot/types'
  * What the dialogue box says, from the conversation (pure): Auto's newest reply while it is the last word; "…" while
  * he thinks about your message; a greeting before anything is said; otherwise a line that it is your move. And the
  * state his portrait shows: the turn's (the chat's state machine), or the host's voice session while one listens,
- * thinks, connects or fails.
+ * thinks, connects or fails. Arcade 1.2.0: a reply whose words a host card under it holds (the brief or the
+ * calibration, reply-extras.tsx) is not said again in the box: it is your move.
  */
 
 export const GREETING = "Hi, I'm Auto. Tell me what you need, and I'll get the party moving."
@@ -27,6 +28,11 @@ export function sayingOf(messages: readonly HostChatMessage[], streaming: boolea
     return { kind: 'reply', message: last }
   }
   return streaming ? { kind: 'thinking' } : { kind: 'quiet' }
+}
+
+/** What the dialogue box says once a host card holds the reply's words: your move, since the card asks it of you. */
+export function withoutHeldWords(saying: Saying, heldByCard: (message: HostChatMessage) => boolean): Saying {
+  return saying.kind === 'reply' && heldByCard(saying.message) ? { kind: 'quiet' } : saying
 }
 
 /** The words of what the dialogue box says. */

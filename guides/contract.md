@@ -42,7 +42,7 @@ Schema `automatos-theme/v1`. Every field is checked; a field the host does not k
 | `id` | yes | `publisher/slug`, lower-case letters, digits and dashes. The `automatos` publisher is reserved. |
 | `name` | yes | One line of plain text, at most 60 characters |
 | `version` | yes | `MAJOR.MINOR.PATCH`. A version once submitted is spent: the same version with other bytes, or a lower one, is refused. |
-| `engines` | yes | `{"automatos": "^1.1.0", "sdk": "^1.1.0"}`: the host contract and SDK versions the theme runs on. The host is 1.1.0 and the SDK 1.5.0; a theme that uses the SDK's `voice` area names `"sdk": "^1.2.0"`, one that uses its `proactive` area `"sdk": "^1.3.0"`, one that reads a message's `knownParts`, `BriefVoice`'s `onSpeakingRow` or `useRateBrief` `"sdk": "^1.4.0"`, and one that uses the chat controller's `agentId`, `chooseAgent`, `planMode` or `setPlanMode`, or a roster agent's `configuration`, `"sdk": "^1.5.0"`. |
+| `engines` | yes | `{"automatos": "^1.1.0", "sdk": "^1.1.0"}`: the host contract and SDK versions the theme runs on. The host is 1.1.0 and the SDK 1.6.0; a theme that uses the SDK's `voice` area names `"sdk": "^1.2.0"`, one that uses its `proactive` area `"sdk": "^1.3.0"`, one that reads a message's `knownParts`, `BriefVoice`'s `onSpeakingRow` or `useRateBrief` `"sdk": "^1.4.0"`, one that uses the chat controller's `agentId`, `chooseAgent`, `planMode` or `setPlanMode`, or a roster agent's `configuration`, `"sdk": "^1.5.0"`, and one that places `ReplyExtras` or asks `replyWordsAreInExtras`, `"sdk": "^1.6.0"`. |
 | `base` | yes | `studio` or `classic`: the design the host draws wherever the theme has none of its own |
 | `htmlClass` | yes | The theme's class on `<html>`: 3 to 32 lower-case letters, digits or dashes, starting with a letter. The host keeps `studio`, `classic`, `dark`, `light` and `system`; any other class that fits, `play` included, is any theme's. |
 | `minWidth` | yes | Pixels, 0 to 3840. Below it the host draws its own pages and chrome. |
@@ -209,6 +209,7 @@ and text colour again ([pitfalls.md](pitfalls.md), "Inherited type reaches the h
 | Ticket, withdraw and Mission cards | `TaskCard`, `WithdrawOfferCard`, `MissionSuggestionCard`, `MissionCreatedCard` | In the reply, or after the conversation. |
 | The voice button | `VoiceButton` (its caption and Stop are the protected surface `voice-control`) | Wherever the design wants it, outside `AiLabelFence`, with room under it for the caption and Stop. |
 | The brief and suggestions (SDK 1.3.0) | `BriefCard`, `SuggestionCard`, `StatusLabel`, `ReadinessList`, `CalibrationCard`, `ReplyChips`; Listen is `BriefVoice` (the protected surface `brief-voice`) | Where the design puts the day's brief, a suggestion, a row's state or what Auto depends on; or the theme draws its own from the `proactive` area's hooks. A day with no brief is normal: draw the page without it. |
+| What a reply carries (SDK 1.6.0) | `ReplyExtras` (the brief, suggestions, "Connect <App>" cards, the calibration card, follow-up lines, reply chips) | Once under each of Auto's replies, after the theme's other cards there; `skip` the kinds the theme draws itself, and `onReply` on the newest message only ([sdk.md](sdk.md#cards)). |
 | Banners | `TrialExhaustedBanner`, `FirstRunNudge` | Over or beside the chat. |
 | Files | `FilePreview`, `MadeBy` | Wherever a file is shown. |
 
@@ -219,7 +220,8 @@ Three things look like host parts and aren't:
 - **The search button** is the theme's own; `openGlobalSearch()` opens the host's search.
 - **A reply's text** is the theme's to set. `MarkdownView` renders and sanitises the Markdown; its type and colours
   are the theme's, through the class passed as `className` and rules under that class
-  ([pitfalls.md](pitfalls.md), "The host's Markdown is small").
+  ([pitfalls.md](pitfalls.md), "The host's Markdown is small"). Under `ReplyExtras`, draw it only when
+  `replyWordsAreInExtras(message, skip)` is false: otherwise a card of the host's already holds the words.
 
 ### The AI label
 

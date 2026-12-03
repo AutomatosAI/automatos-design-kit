@@ -230,6 +230,12 @@
   max-width: 560px;
 }
 
+/* The host's cards under a reply (cards.ReplyExtras): in the card column, as .cardStack is. The offset alone,
+   with no layout of Arcade's: the class lands on the host's chip row too, and a column would stack the chips. */
+.extras {
+  margin-left: 84px;
+}
+
 .turnEnd {
   display: flex;
   flex-direction: column;
@@ -249,6 +255,10 @@
 .chat[data-layout="phone"] .choice,
 .chat[data-layout="phone"] .cardStack {
   width: auto;
+  margin-left: 4px;
+}
+
+.chat[data-layout="phone"] .extras {
   margin-left: 4px;
 }
 

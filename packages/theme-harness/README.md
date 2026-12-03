@@ -139,8 +139,9 @@ SDK 1.4.0 adds three things for a theme that owns `/chat`. Each chat message car
 suggestion's id, the chips the host's `ReplyChips` would draw), frozen, in the message's order; a part of any other
 type, or one that isn't what its type says, is left out, and brief, suggestion and chip parts count on Auto's messages
 only. A stored message's parts are its conversation fixture's `parts` (and its `source`, which may name a suggestion),
-else one text part of its words; a message of the turn carries its words alone, as core's chat does until it streams
-parts, so a live reply's chips reach a theme once its conversation opens again. A chip has no route: a tap is the
+else one text part of its words; a message of the turn carries its words alone (core's live reply has its chips from
+its stream; the scripted turns don't play that frame), so here a reply's chips reach a theme once its conversation
+opens again. A chip has no route: a tap is the
 person's message, sent with the controller's `send`. The transcript's reply carries a `suggestion@1` and a
 `reply_chips@1` part, so a theme's chat shots show them, and `AUTO_THREAD` (beside `host`, opened with
 `host.setSearchParams('chatId=' + AUTO_THREAD_CHAT_ID)`) is a made-up Auto thread whose stored messages carry the sample
@@ -165,6 +166,20 @@ with `host.chatPlanMode()`, `host.reset()` turns it off, and `setPlanMode` throw
 send carries both, as core's does: `chatSent()` adds `agentId` for an agent other than Auto and `planMode: true` while
 Plan is on, and leaves both out otherwise. `test/sdk-1.5.0.test.tsx` holds them.
 
+SDK 1.6.0 adds two names to the cards area (`src/sdk/cards/reply-extras.tsx`, after core's
+`host-cards/reply-extras.tsx`). Core's `ReplyExtras` draws the host's own cards under one of Auto's replies from the
+core message it keeps beside each message the chat area hands out; the harness keeps none, so its `ReplyExtras` draws a
+marker in their place: an empty, hidden `[data-reply-extras]` under each of Auto's replies (nothing for a person's
+message or a value that is no message), carrying `data-message-id`, `data-skip` (the kinds skipped that core knows, in
+its order, space-separated; an unknown one is ignored) and `data-on-reply` (`true` or `false`), with the theme's
+`className` as `data-class-name`, never as a class, so the marker takes no room in a shot. Its props are checked as
+core's are (a `skip` that is no list, an `onReply` that is no function: a TypeError naming the prop), and each render's
+props are kept (`host.replyExtrasDrawn()`), so a test calls `onReply` as a chip or Something's off would.
+`replyWordsAreInExtras(message, skip)` answers what a test set with `host.setReplyWordsInExtras` (true, false, or a
+function of the message and the kinds skipped; false until set, so a theme draws a reply's words as before), throws for
+a `skip` that is no list, and keeps each question (`host.replyWordsAsked()`: the message's id and the kinds skipped).
+`test/sdk-1.6.0.test.tsx` holds them.
+
 ## The fake host
 
 `host` (`@automatos/theme-harness/host`, `src/host.ts`) sets what the host would say and reads back what a theme
@@ -172,7 +187,8 @@ asked of it. `host.reset()` puts it all back: the local edition's one operator i
 the backend up, a 1280-pixel window over a 1024-pixel `minWidth`, the light tone, the OS motion setting as
 `matchMedia` says (jsdom has none: motion allowed), no look runtime, no package files, `STORAGE_DEFAULTS` with no
 theme state kept, no voice session (the host's voice on the page as `VOICE_DEFAULTS` offers it: quick-ask, and Live
-not set up), no calibration offered and the brief not being read (no row of it), and nothing asked.
+not set up), no calibration offered and the brief not being read (no row of it), no reply's words in a host card
+(`replyWordsAreInExtras` false), and nothing asked.
 
 | Area | Controls | Read back |
 |---|---|---|
@@ -185,7 +201,7 @@ not set up), no calibration offered and the brief not being read (no row of it),
 | storage | `setStorage({ ready, persisted, themeId, userKey, workspaceKey })`, `changeInAnotherTab` | the window's storage |
 | pages | `setPageQuery`, `setPageAction`, `setDatabaseKnowledge`, `setDatabaseCall` | `pageAsks()`, `pageRuns()`, `pageRefetches()`, `boardStreams()` |
 | chat, Deliverables (B-02c) | `setChatScript`, `continueHeldTurn`, `setConversations`, `setAiLabelShown`, `setChatOpening`, `setTurnEnding`, `setPlanningMissionId`, `setChatPlanMode` (SDK 1.5.0: Plan), `setDeliverables`, `setDetail`, `setBlobUrls` | `chatSent()` (SDK 1.5.0: with the chosen agent's `agentId` and `planMode`), `chatPlanMode()`, `turnsLeft()`, `startedChats()`, `conversationsAsked()`, `deliverablesAsked()`, `detailsAsked()`, `downloadsAsked()` (each with the theme's words for a failure) |
-| cards (B-02c) | | `cardActions()`, `markdownViews()` (the props each MarkdownView drew with) |
+| cards (B-02c) | `setReplyWordsInExtras` (SDK 1.6.0: what `replyWordsAreInExtras` answers) | `cardActions()`, `markdownViews()` (the props each MarkdownView drew with), `replyExtrasDrawn()` (SDK 1.6.0: the props of each `ReplyExtras` render), `replyWordsAsked()` |
 | voice (SDK 1.2.0) | `setVoice` (any of the session's fields, `chatId` among them), `setVoicePhase` (the phase, its engine, and the microphone as that engine has it), `setVoiceMic`, `setVoiceWords` (`heard`, `reply`), `setVoiceError`, `setVoiceAvailable` (`VOICE_DEFAULTS` with changes; `null` for no host voice on the page), `setVoiceLevels`, `voiceTurnSaved` (a conversation's saved rows landed: the session's words leave it) | `voiceStops()` (every `stop()`: useVoice's, the button's), `voicePresses()` (each press that reached the host: start, release or stop, with its engine and conversation) |
 | proactive (SDK 1.3.0) | the page areas' `setPageQuery` and `setPageAction` (a read may also answer `'idle'`: no brief today), `setCalibration` (a Calibration@1, or `null` for none, the default), `setBriefReading` (Auto reads the brief, or stops), `setBriefRow` (SDK 1.4.0: the brief row Auto reads, or `null`), `setBriefRating(stateHash, rating)` (SDK 1.4.0: the person's rating of that brief the server remembers, `up`, `down` or `null`, the default) | `pageAsks()`, `pageRuns()` (`useRateBrief`'s with the body core posts), `cardActions()` |
 | network | | `networkCalls()` |

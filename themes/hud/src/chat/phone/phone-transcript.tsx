@@ -19,7 +19,7 @@ import styles from './phone.module.css'
  * HUD 1.1.1: while a session runs the exchange sits at the foot of its room, over the waveform, so the words heard
  * read as said into it, not as a line adrift between the core and the dock (`data-voice`, phone.module.css).
  * HUD 1.3.0: Auto's reply chips under the newest message while it is his, in the exchange (`onReply`, as on the
- * desktop).
+ * desktop). HUD 1.6.0: the same send goes to the host's cards under the newest message, as on the desktop.
  */
 
 export const LAST_EXCHANGE_LABEL = 'Last exchange'
@@ -56,7 +56,7 @@ export interface PhoneTranscriptProps {
   readonly empty: ReactNode
   /** A voice session runs: the exchange sits at the foot of its room. */
   readonly voice?: boolean
-  /** Sends a reply chip's words as your message; without it no chips are drawn. */
+  /** Sends a reply chip's words, or a host card's reply, as your message; without it no chips are drawn. */
   readonly onReply?: (text: string) => boolean
 }
 
@@ -79,6 +79,7 @@ function ExchangeRows({ messages, streaming, onRetry, trialBlocked, onReply }: O
             recent
             phone
             onReply={message.id === chipsOn ? onReply : undefined}
+            onCardReply={message.id === newest ? onReply : undefined}
           />
         ),
       )}

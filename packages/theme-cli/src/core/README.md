@@ -3,18 +3,20 @@
 `pack` refuses what the core reader refuses. The manifest, look and prepaint checks are the core's own
 TypeScript twins of the server's validators, copied here with only the edits listed below so the two cannot drift by accident.
 
-Source: `AutomatosAI/automatos-ai` at `678411e6f109e8af854db00a75db223f9f882b0d`, core `main` after the merge of pull
-request #1424 on 5 Nov 2026, SDK 1.5.0 (a theme's chat picks the agent that answers and uses Plan: `contract.py`'s and
-`shared-modules.json`'s `SDK_VERSION` 1.5.0, the host contract still 1.1.0; the core corpus's engines cases move to
-1.5.0). The pull request's own commit, `5e357cd7ffa5dc89725349784445fee5de985265`, was the pin until it merged; of what
-the kit takes, only `engines.ts` changed at the merge (`asksForSdk` added, which the CLI doesn't call). Since
-`d92cabf202f4a04f48a429d5f79a05cbe6c1eefb`, the kit's previous pin (SDK 1.4.0, core `main` after the merge of pull
-request #1383 on 31 Oct 2026, itself after pull request #1378, which makes the reader refuse what the browser's first
-paint would drop), only `host.ts` (`SDK_VERSION`) changed here, with the corpus's `cases.json` (its engines cases) and
-the commit in `data/contract.json`, whose lists are the same: none of the copied validators, `review-cases.json`,
-`hello/` or the two `data/` files changed in core, nor `boot.ts`, `boot-sanitize.ts` or `first_paint.py`; of the review
-stage's sources `listings.py` changed (where a Cloud row's screenshots load from), not the preview rule
-`src/check/previews.ts` ports, and `review.py` in a docstring.
+Source: `AutomatosAI/automatos-ai` at `1ebaa9f453cb3cec4e918beade491a1e80a7e219`, core `main` after the merge of pull
+request #1718 on 2 Dec 2026, SDK 1.6.0 (the host's cards under each of Auto's replies: `cards.ReplyExtras` and
+`cards.replyWordsAreInExtras`; `contract.py`'s and `shared-modules.json`'s `SDK_VERSION` 1.6.0, the host contract
+still 1.1.0; the core corpus's two exact engines cases move to 1.6.0 and its newer minor sdk case to `^1.7.0`). The
+pull request's own commit, `134ac9145e1496c9aa2c73fd38218745c3d4f461`, was the pin until it merged; of what the kit
+takes, nothing changed at the merge. Since `678411e6f109e8af854db00a75db223f9f882b0d`, the kit's previous pin (SDK
+1.5.0, core `main` after the merge of pull request #1424 on 5 Nov 2026), only `host.ts` (`SDK_VERSION`) changed here,
+with the corpus's `cases.json` (those three cases), `data/sdk-surface.json` (the `cards` area adds `ReplyExtras` and
+`replyWordsAreInExtras`) and the commit in `data/contract.json`, whose lists are the same (`contract.py` changed its
+`SDK_VERSION` and a comment): none of the copied validators, `plain-line.ts`, `constants.ts`, `validate.ts`,
+`review-cases.json`, `hello/` or `data/core-pages.json` changed in core, nor `boot.ts`, `boot-sanitize.ts`,
+`first-paint.ts` or `first_paint.py`; of the review stage's sources none changed (`review_stage.py`, `scan.py`,
+`sdk_uses.py`, `audio_capture.py`, `drift.py`, `listings.py`, `mobile_contrast.py`, nor their tests), and `review.py`,
+which the kit doesn't port, changed only where an approval asks whether the edition has the isolated stage.
 
 | File here | Core file | Edits |
 |---|---|---|
@@ -50,23 +52,23 @@ commit above:
 | File here | Core file | sha256 |
 |---|---|---|
 | `data/core-pages.json` | `orchestrator/services/themes/data/core-pages.json` | `7e75db4867bfea7450f68e31f5d1a7e073404b1107876d57a83d3b180b6539ba` |
-| `data/sdk-surface.json` | `orchestrator/services/themes/data/sdk-surface.json` | `1387faca9a714c3b51b5f3ed5d6586ac4172cf0542e6e1c288918a5e31e0d2f1` |
+| `data/sdk-surface.json` | `orchestrator/services/themes/data/sdk-surface.json` | `9a4331b426e7bb1f2d2d833ab9a5570de32ecf9ef7532c4689d31a4035165a1e` |
 
 ## `data/contract.json` (the guides' lists)
 
 The guides (`guides/`) are held to core's slot ids, pages and host-owned routes through one more data file. Core has
 no such file: `data/contract.json` is four lists of `orchestrator/services/themes/contract.py` at the commit above
-(that file's sha256 there: `dbfef8db634798ae10dfe49b6fdbdbe7a5b644a17c2a1e557526b89149ce020e`), written as JSON with
+(that file's sha256 there: `29332b01af23f944fd6a469a3f9e72026dc6574cf87ab0adf2011a83e948b76f`), written as JSON with
 no other edit: `KNOWN_SLOTS`, `REQUIRED_SLOTS`, `PAGE_SOURCES` (its keys are the routes a theme may replace) and
 `HOST_OWNED_ROUTES`. The four lists are the same as at `101a0bf33f64fb4f89af81b4293415be60b661ac`: since then
-contract.py changed only its reserved `htmlClass` names, its `SDK_VERSION` (1.5.0), its package cap (32 MB), its
+contract.py changed only its reserved `htmlClass` names, its `SDK_VERSION` (1.6.0), its package cap (32 MB), its
 `PREPAINT_VALUE_MAX` (200, the first paint's longest value) and comments.
 `tests/guides.test.ts` holds the file to the sha256 below and to the copies of the same lists in
 `package-manifest.ts`.
 
 | File here | Core source | sha256 |
 |---|---|---|
-| `data/contract.json` | `orchestrator/services/themes/contract.py`, four lists | `ab5fb569e2942eed9d2e6e1d566f12ec90da7a3b3219192d61b5bb00d7608cdb` |
+| `data/contract.json` | `orchestrator/services/themes/contract.py`, four lists | `401d642eba61cac60f4f0f0241b944581cc35bda4779bb10697e50f1f60d6b9e` |
 
 It is written with python3 alone (contract.py imports only the standard library), from a core checkout:
 

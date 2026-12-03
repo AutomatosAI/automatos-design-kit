@@ -8,6 +8,7 @@ import { PlayMarkdown } from './play-markdown'
 import { Receipts } from './receipts'
 import { replyDeliverables } from './reply'
 import { ReplyCards } from './reply-cards'
+import { wordsInExtras } from './reply-extras'
 import { SnagBox } from './snag-box'
 import { ToolLines } from './tool-lines'
 import styles from './chat.module.css'
@@ -29,6 +30,8 @@ import styles from './chat.module.css'
  * approved Play app does; the chat controller keeps it on screen).
  * PRD-264 EUAI-09 (Art. 50(2)): the reply's root carries `data-ai-generated="true"`,
  * the same machine-readable mark the core chat puts on each assistant message.
+ * Play 1.6.0 (SDK 1.6.0): when a host card under the reply holds its words (the calibration card, reply-extras.tsx),
+ * the answer leaves them out, so they never show twice.
  */
 
 export const SPEAKER = 'Auto'
@@ -108,7 +111,7 @@ export function AutoReply({ message, streaming, onRetry, snagHidden = false }: A
       <Lines lines={message.above} className={styles.above} />
       <Lines lines={message.activity} className={styles.activity} />
       <ToolLines calls={message.toolCalls} streaming={streaming} />
-      {savedError === null && <Answer text={message.text} streaming={streaming} />}
+      {savedError === null && <Answer text={wordsInExtras(message) ? '' : message.text} streaming={streaming} />}
       {replyDeliverables(message).map((deliverable) => (
         <DeliverableCard key={deliverable.id} deliverable={deliverable} />
       ))}

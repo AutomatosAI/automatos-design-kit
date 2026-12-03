@@ -37,7 +37,10 @@ env:
 jobs:
   review:
     name: Review a theme version (no network, no secrets)
-    runs-on: ubuntu-latest
+    # ubuntu-24.04, not ubuntu-latest: the latest image is now 26.04, and Playwright 1.57.0 (the kit's pin)
+    # cannot install its browsers there ("Playwright does not support chromium on ubuntu26.04-x64"). Move
+    # this with the Playwright pin.
+    runs-on: ubuntu-24.04
     # The review takes a few minutes; the axe pass after it has 35 of its own (browsers 10, shots 25).
     timeout-minutes: 50
     steps:

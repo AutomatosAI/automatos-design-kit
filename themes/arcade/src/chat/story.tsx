@@ -11,7 +11,8 @@ import ui from '../ui/ui.module.css'
  * follows the newest line while Auto answers unless you scrolled up to read (after HUD's transcript), and a new
  * message follows again. Under the conversation: approvals whose reply left it, a turn that failed before a reply
  * began, and a Mission Auto suggests once his answer is complete. New chat starts a fresh conversation (the SDK's
- * useStartChat); the design has no conversation list, so the host's search finds an older one.
+ * useStartChat); the design has no conversation list, so the host's search finds an older one. Arcade 1.2.0: the
+ * newest reply's host cards send through `onReply`, the message box's own send.
  */
 
 export const STORY_LABEL = 'Story so far'
@@ -84,9 +85,13 @@ export interface StoryProps {
   /** The reply the dialogue box is saying: its words stay out of the story. */
   readonly sayingId: string | null
   readonly onRetry: () => void
+  /** Sends a reply from the host's cards under the newest reply, as the message box does. */
+  readonly onReply: (text: string) => boolean
 }
 
-function Entry({ message, sayingId, newest, chat, onRetry }: { readonly message: HostChatMessage; readonly sayingId: string | null; readonly newest: boolean } & Pick<StoryProps, 'chat' | 'onRetry'>) {
+type EntryProps = { readonly message: HostChatMessage; readonly newest: boolean } & Omit<StoryProps, 'live'>
+
+function Entry({ message, sayingId, newest, chat, onRetry, onReply }: EntryProps) {
   if (message.role === 'user') return <YouLine message={message} />
   return (
     <AutoEntry
@@ -94,11 +99,12 @@ function Entry({ message, sayingId, newest, chat, onRetry }: { readonly message:
       words={message.id !== sayingId}
       onRetry={newest ? onRetry : undefined}
       failureHidden={newest && chat.trialExhausted}
+      onReply={newest ? onReply : undefined}
     />
   )
 }
 
-export function Story({ chat, live, sayingId, onRetry }: StoryProps) {
+export function Story({ chat, live, sayingId, onRetry, onReply }: StoryProps) {
   const { messages } = chat
   const { scroller, end } = useFollow(messages)
   const { startChat, ready } = useStartChat()
@@ -119,7 +125,14 @@ export function Story({ chat, live, sayingId, onRetry }: StoryProps) {
           <ol className={styles.entries}>
             {messages.map((message) => (
               <li key={message.id}>
-                <Entry message={message} sayingId={sayingId} newest={message.id === newest} chat={chat} onRetry={onRetry} />
+                <Entry
+                  message={message}
+                  sayingId={sayingId}
+                  newest={message.id === newest}
+                  chat={chat}
+                  onRetry={onRetry}
+                  onReply={onReply}
+                />
               </li>
             ))}
           </ol>
