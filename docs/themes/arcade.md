@@ -5,12 +5,12 @@ Auto is the guide in the dialogue box, your Deliverables fill an inventory, and 
 It is the kit's third theme, built here with the kit from a Claude Design handoff (a README of rules, `looks.json`
 and an HTML mock), starting from the minimal template ([`guides/from-design-to-theme.md`](../../guides/from-design-to-theme.md)).
 [`themes/arcade/README.md`](../../themes/arcade/README.md) has how it is built. This page reads
-`themes/arcade/theme.json` at version 1.2.0.
+`themes/arcade/theme.json` at version 1.3.0.
 
 | Field | Value |
 |---|---|
-| `id`, `version` | `automatos/arcade`, `1.2.0` |
-| `engines` | `{"automatos": "^1.1.0", "sdk": "^1.6.0"}`: SDK 1.6.0 (from 1.2.0), for the host's cards under each reply (`ReplyExtras`, `replyWordsAreInExtras`); the chat controller's agent choice and Plan are SDK 1.5.0's (from 1.1.0), the voice area SDK 1.2.0's |
+| `id`, `version` | `automatos/arcade`, `1.3.0` |
+| `engines` | `{"automatos": "^1.1.0", "sdk": "^1.8.0"}`: SDK 1.8.0 (from 1.3.0), for the menu's sub-entries (a menu item's `children`, `resolveActiveNavChildId`), which the host expects a theme asking for `^1.8.0` to draw; SDK 1.6.0 (from 1.2.0), for the host's cards under each reply (`ReplyExtras`, `replyWordsAreInExtras`); the chat controller's agent choice and Plan are SDK 1.5.0's (from 1.1.0), the voice area SDK 1.2.0's |
 | `base` | `studio`: the host's Studio design wherever Arcade draws nothing of its own |
 | `htmlClass` | `arcade`: every rule of `dist/theme.css` sits under `html.arcade` |
 | `minWidth` | 360: below it the host draws its own pages and chrome; from 360 up to 1023 px Arcade draws its handheld console (below) |
@@ -23,7 +23,7 @@ and an HTML mock), starting from the minimal template ([`guides/from-design-to-t
 
 | Where | What it is |
 |---|---|
-| `frame@1` | At 1024 px and up: a status bar (Auto's mark and the wordmark, today's counters as XP, `!` and QUEST, a pause control, search and the host's header utilities) over a pause menu (THEME, HOST PAGES, SYSTEM, a ▶ cursor and arrow keys). Below 1024 px: a handheld console, the page in a screen, a D-pad of four named targets (Quests, Chat, Inventory, Menu; Menu holds the host's utilities and every page), and the host's voice button in a round surround. |
+| `frame@1` | At 1024 px and up: a status bar (Auto's mark and the wordmark, today's counters as XP, `!` and QUEST, a pause control, search and the host's header utilities) over a pause menu (THEME, HOST PAGES, SYSTEM, a ▶ cursor and arrow keys; from 1.3.0 an item with sub-entries is a group: its name links to the first one, a `+` / `-` toggle opens and closes the list, the sub-entry on screen takes the cursor and the item that holds it an accent bar). Below 1024 px: a handheld console, the page in a screen, a D-pad of four named targets (Quests, Chat, Inventory, Menu; Menu holds the host's utilities and every page, sub-entries included), and the host's voice button in a round surround. |
 | `/chat` (`mode: own`) | The story window (YOU and AUTO lines, ★ lines for what a turn did, ITEM RECEIVED windows for Deliverables, and the host's approval cards under "! A CHOICE AWAITS"), the dialogue window (Auto's portrait and state word, his newest reply typing out at the look's text speed, and the host strip with the message box and the host's voice button), and the party window (the roster, each agent with a state word). |
 | `/deliverables` (`mode: own`) | The Inventory: a grid of item slots with tabs (All, Reports, Documents, Images, Posts where Socials is offered), an info window, links to the host's other Deliverables sections; `?deliverable=<id>` opens that item's own window. |
 | `/x/quests` | The workspace's Missions as markers on an overworld map, one region per state, each opening a quest window with the Mission's tasks as a checklist and a link to the host's Mission page. |

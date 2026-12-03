@@ -49,6 +49,12 @@ in Studio's tokens inside the host's `AiLabelFence`; the voice button sits besid
 an AI" label is the host's, drawn by the host at the foot of the window; Arcade keeps that corner clear and draws its
 scanlines inside its own windows only, never over the page, so nothing of Arcade's covers the label.
 
+From 1.3.0, on SDK 1.8.0, the pause menu and the handheld's menu draw a menu item's sub-entries (Agent Management's
+Roster, Org Chart and Skills; Knowledge Base's five sections) as a group: the name links to the first sub-entry, a
+`+` / `-` toggle beside it opens and closes the list, the sub-entry on screen takes the ▶ cursor, and the item that
+holds it gets an accent bar and a hidden ", current section" (`src/frame/sub-entries.ts`, `menu-parts.tsx`). The host
+leaves out those pages' own tab rows under a theme that asks for SDK 1.8.0, so this menu is how they are reached.
+
 From 1.2.0, on SDK 1.6.0, the host's own cards for what a reply carries stand in Auto's story entry after its ticket
 and withdraw cards, in the same strip type at a host card's width (`src/chat/reply-extras.tsx`, the `cards` area's
 `ReplyExtras`): the brief and suggestions he posts, a "Connect <App>" card, the calibration card, the follow-up lines

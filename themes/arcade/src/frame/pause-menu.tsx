@@ -1,24 +1,33 @@
 import { type KeyboardEvent, useId } from 'react'
-import { HostLink, useCoreNav, useHostPathname } from '@automatos/theme-sdk'
+import { useCoreNav, useHostPathname } from '@automatos/theme-sdk'
 
-import { activeMenuId, buildMenu, type MenuGroup, type MenuItem } from './menu'
+import { activeMenuIds, buildMenu, type MenuGroup } from './menu'
+import { MENU_ITEM, MenuRow } from './menu-parts'
+import { type ActiveIds, groupView } from './sub-entries'
+import { useOpenChoices } from './use-open-choices'
 import styles from './frame.module.css'
 import ui from '../ui/ui.module.css'
 
 /**
  * The desktop's pause menu (the design's left window): THEME, HOST PAGES and SYSTEM, each item a link with a ▶
- * cursor beside the page on screen, which is also its aria-current. The arrow keys move the focus through the items,
- * Home and End jump to the ends, and Tab leaves the menu as it would any list of links. The phone's menu
- * (phone-menu.tsx) lists the same groups.
+ * cursor beside the page on screen, which is also its aria-current. An item with sub-entries (SDK 1.8.0) is a group:
+ * its name links to the first sub-entry, a + / - toggle beside it opens and closes the list under it, the sub-entry on
+ * screen takes the cursor and the item that holds it a bar and a hidden ", current section". The arrow keys move the
+ * focus through the names, toggles and visible sub-entries, Home and End jump to the ends, and Tab leaves the menu as
+ * it would any list of links. The phone's menu (phone-menu.tsx) lists the same groups.
  */
 
 export const MENU_LABEL = 'Pause menu'
-const MENU_ITEM = 'data-arcade-menu-item'
+
+/** The rover's stops: every marked element that is not inside a closed (hidden) list. */
+function stopsOf(menu: HTMLElement): HTMLElement[] {
+  return Array.from(menu.querySelectorAll<HTMLElement>(`[${MENU_ITEM}]`)).filter((stop) => stop.closest('[hidden]') === null)
+}
 
 function moveFocus(event: KeyboardEvent<HTMLElement>): void {
   const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End']
   if (!keys.includes(event.key)) return
-  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(`[${MENU_ITEM}]`))
+  const items = stopsOf(event.currentTarget)
   if (items.length === 0) return
   const at = items.indexOf(document.activeElement as HTMLElement)
   const last = items.length - 1
@@ -30,24 +39,9 @@ function moveFocus(event: KeyboardEvent<HTMLElement>): void {
   event.preventDefault()
 }
 
-export function MenuLink({ item, current }: { readonly item: MenuItem; readonly current: boolean }) {
-  return (
-    <HostLink
-      href={item.href}
-      className={styles.menuItem}
-      aria-current={current ? 'page' : undefined}
-      data-arcade-menu-item=""
-    >
-      <span className={styles.cursor} aria-hidden="true">
-        ▶
-      </span>
-      {item.label}
-    </HostLink>
-  )
-}
-
-export function MenuGroups({ groups, activeId }: { readonly groups: readonly MenuGroup[]; readonly activeId: string | null }) {
+export function MenuGroups({ groups, ids }: { readonly groups: readonly MenuGroup[]; readonly ids: ActiveIds }) {
   const base = useId()
+  const [choices, setOpen] = useOpenChoices(ids.itemId)
   return (
     <>
       {groups.map((group) =>
@@ -59,7 +53,12 @@ export function MenuGroups({ groups, activeId }: { readonly groups: readonly Men
             <ul className={styles.menuList}>
               {group.items.map((item) => (
                 <li key={item.id}>
-                  <MenuLink item={item} current={item.id === activeId} />
+                  <MenuRow
+                    item={item}
+                    view={groupView(item, ids, choices)}
+                    listId={`${base}-${group.id}-${item.id}-pages`}
+                    onToggle={(open) => setOpen(item.id, open)}
+                  />
                 </li>
               ))}
             </ul>
@@ -72,10 +71,10 @@ export function MenuGroups({ groups, activeId }: { readonly groups: readonly Men
 
 export function PauseMenu() {
   const nav = useCoreNav()
-  const activeId = activeMenuId(useHostPathname())
+  const ids = activeMenuIds(useHostPathname(), nav)
   return (
     <nav className={`${ui.window} ${styles.menu}`} aria-label={MENU_LABEL} onKeyDown={moveFocus}>
-      <MenuGroups groups={buildMenu(nav)} activeId={activeId} />
+      <MenuGroups groups={buildMenu(nav)} ids={ids} />
     </nav>
   )
 }
