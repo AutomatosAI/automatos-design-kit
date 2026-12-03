@@ -5,11 +5,15 @@
  *
  *   node scripts/sign/verify.ts <package.autotheme> <envelope.sig.json> [<keys.json>]
  *
- * The keys file is `{"schema":1,"keys":[{keyId, spki, status, added}]}`: `spki` the public key's
- * SPKI DER in base64, `keyId` derived from it (envelope.ts `keyIdOf`), `status` one of active,
- * retired, revoked, `added` a YYYY-MM-DD date. It holds Automatos's theme-signing key,
- * ed25519:e138b6d0fa7aaaf3 (active, added 2026-10-26): the public half of the key the publish run
- * (theme-publish.yml) signs with. Only an envelope that key signed verifies.
+ * The keys file is `{"schema":1,"keys":[{keyId, spki, status, added, signs?}]}`: `spki` the public
+ * key's SPKI DER in base64, `keyId` derived from it (envelope.ts `keyIdOf`), `status` one of active,
+ * retired, revoked, `added` a YYYY-MM-DD date. `signs` is optional and says what the key signs: a
+ * list of `themes` and `modules`, each at most once and at least one; an entry without it signs
+ * themes only. This is core's rule for the same file (its `signature_verify.py`). A key that does
+ * not sign themes vouches for no theme: here it counts as no key at all, as it does in core.
+ * The file holds Automatos's theme-signing key, ed25519:e138b6d0fa7aaaf3 (active, added
+ * 2026-10-26): the public half of the key the publish run (theme-publish.yml) signs with. Only an
+ * envelope that key signed verifies.
  *
  * The signed payload is rebuilt from the package itself: `id` and `version` from its theme.json,
  * each member's sha256 and the package digest (digest.ts), so an envelope verifies only for the
@@ -30,6 +34,11 @@ export const KEYS_SCHEMA = 1
 export const KEY_STATUSES: readonly string[] = ['active', 'retired', 'revoked']
 export const DEFAULT_KEYS_PATH = fileURLToPath(new URL('../../keys/theme-signing.json', import.meta.url))
 const KEY_FIELDS: readonly string[] = ['added', 'keyId', 'spki', 'status']
+/** The optional field that says what a key signs, the kinds it may name, and what a key without it signs. */
+const SIGNS_FIELD = 'signs'
+export const SIGNS_THEMES = 'themes'
+export const SIGN_KINDS: readonly string[] = [SIGNS_THEMES, 'modules']
+const SIGNS_DEFAULT: readonly string[] = [SIGNS_THEMES]
 const ADDED_DATE = /^\d{4}-\d{2}-\d{2}$/
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/
 const MANIFEST_PATH = 'theme.json'
@@ -43,6 +52,8 @@ export interface SigningKey {
   readonly keyId: string
   readonly status: string
   readonly publicKey: KeyObject
+  /** What the key signs: `themes`, `modules` or both. */
+  readonly signs: readonly string[]
 }
 
 export type Verdict =
@@ -58,10 +69,22 @@ function echoed(text: string): string {
   return isEchoSafe(text) ? text : NOT_SHOWN
 }
 
+/** An entry's `signs`: themes only when it has none, else a list of the known kinds, each once and at least one. */
+function readSigns(raw: Record<string, unknown>, where: string): Parsed<readonly string[]> {
+  if (!(SIGNS_FIELD in raw)) return { ok: true, value: SIGNS_DEFAULT }
+  const signs: unknown = raw[SIGNS_FIELD]
+  const kinds = Array.isArray(signs) ? signs.filter((kind): kind is string => typeof kind === 'string' && SIGN_KINDS.includes(kind)) : []
+  if (!Array.isArray(signs) || kinds.length === 0 || kinds.length !== signs.length || new Set(kinds).size !== kinds.length) {
+    return { ok: false, error: `${where} needs "signs" as a list of themes and modules, each once.` }
+  }
+  return { ok: true, value: kinds }
+}
+
 /** One entry of the keys file, or the plain reason it can't be used (`where` names it by position). */
 function readKey(raw: unknown, where: string): Parsed<SigningKey> {
-  if (!isRecord(raw) || Object.keys(raw).sort().join(',') !== KEY_FIELDS.join(',')) {
-    return { ok: false, error: `${where} must have exactly keyId, spki, status and added.` }
+  const fields = isRecord(raw) ? Object.keys(raw).filter((field) => field !== SIGNS_FIELD).sort().join(',') : null
+  if (!isRecord(raw) || fields !== KEY_FIELDS.join(',')) {
+    return { ok: false, error: `${where} must have keyId, spki, status and added, and may have signs.` }
   }
   const { keyId, spki, status, added } = raw
   if (typeof status !== 'string' || !KEY_STATUSES.includes(status)) return { ok: false, error: `${where} has a status other than active, retired or revoked.` }
@@ -76,7 +99,10 @@ function readKey(raw: unknown, where: string): Parsed<SigningKey> {
   }
   if (publicKey.asymmetricKeyType !== 'ed25519') return { ok: false, error: `${where} isn't an Ed25519 key.` }
   if (typeof keyId !== 'string' || keyId !== keyIdOf(der)) return { ok: false, error: `${where} has a keyId that doesn't match its spki.` }
-  return { ok: true, value: { keyId, status, publicKey } }
+  // Last, as core reads it: an entry with several faults is named for the same one here and there.
+  const signs = readSigns(raw, where)
+  if (!signs.ok) return signs
+  return { ok: true, value: { keyId, status, publicKey, signs: signs.value } }
 }
 
 /** The keys file's text: schema 1, every key well formed, no keyId twice. */
@@ -150,6 +176,7 @@ function payloadMismatch(payload: SignPayload, envelope: Envelope): string | nul
 function keyFor(envelope: Envelope, keys: readonly SigningKey[]): Parsed<SigningKey> {
   const key = keys.find((held) => held.keyId === envelope.keyId)
   if (key === undefined) return { ok: false, error: `The envelope's key ${envelope.keyId} isn't in the keys file, so nothing vouches for it.` }
+  if (!key.signs.includes(SIGNS_THEMES)) return { ok: false, error: `The envelope's key ${envelope.keyId} doesn't sign themes, so nothing vouches for it.` }
   if (key.status === 'revoked') return { ok: false, error: `The envelope's key ${envelope.keyId} is revoked; nothing it signed is trusted.` }
   if (key.status !== 'active') return { ok: false, error: `The envelope's key ${envelope.keyId} is ${key.status}; it no longer verifies a signature.` }
   return { ok: true, value: key }

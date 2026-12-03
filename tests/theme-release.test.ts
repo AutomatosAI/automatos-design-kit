@@ -200,13 +200,21 @@ describe("theme-release.yml (C-06a): each theme from its tag", () => {
   const keysPath = join(sandbox, "keys.json");
   const keys = (...statuses: string[]): string =>
     JSON.stringify({ schema: 1, keys: statuses.map((status) => ({ keyId: "ed25519:0123456789abcdef", spki: "AAAA", status, added: "2026-10-20" })) });
+  /** Active keys that each say what they sign: a key counts here only when it signs themes. */
+  const signing = (...signs: string[][]): string =>
+    JSON.stringify({ schema: 1, keys: signs.map((kinds) => ({ keyId: "ed25519:0123456789abcdef", spki: "AAAA", status: "active", added: "2026-10-20", signs: kinds })) });
 
   it.each<[string, number, string, RegExp]>([
     ["no key", 1, keys(), /^::error::No signing key yet: keys\/theme-signing\.json holds no active key/m],
     ["no active key", 1, keys("retired", "revoked"), /^::error::No signing key yet: /m],
     ["a file that isn't a keys file", 1, "{", /^::error::keys\/theme-signing\.json can't be read as a keys file/m],
-    ["an active key", 0, keys("active"), /^keys\/theme-signing\.json holds 1 active signing key\(s\)\.$/m],
-    ["the shipped file, Automatos's theme-signing key", 0, readText("keys/theme-signing.json"), /^keys\/theme-signing\.json holds 1 active signing key\(s\)\.$/m],
+    ["an active key", 0, keys("active"), /^keys\/theme-signing\.json holds 1 active theme-signing key\(s\)\.$/m],
+    ["the shipped file, Automatos's theme-signing key", 0, readText("keys/theme-signing.json"), /^keys\/theme-signing\.json holds 1 active theme-signing key\(s\)\.$/m],
+    ["an active key that signs modules only", 1, signing(["modules"]), /^::error::No signing key yet: keys\/theme-signing\.json holds no active key that signs themes/m],
+    ["a theme key beside a module key", 0, signing(["themes"], ["modules"]), /^keys\/theme-signing\.json holds 1 active theme-signing key\(s\)\.$/m],
+    ["a key that signs both", 0, signing(["themes", "modules"]), /^keys\/theme-signing\.json holds 1 active theme-signing key\(s\)\.$/m],
+    ["an active key whose signs is an empty list", 1, signing([]), /^::error::No signing key yet: keys\/theme-signing\.json holds no active key that signs themes/m],
+    ["an active key whose signs is null", 1, signing(["themes"]).replace('["themes"]', "null"), /^::error::No signing key yet: keys\/theme-signing\.json holds no active key that signs themes/m],
   ])("the key check, run as the runner's bash runs it, on %s: exit %i with one plain line, never a stack trace", (_, status, keysText, line) => {
     writeFileSync(keysPath, keysText);
     const ran = runStep(stepNamed(release, "Check a signing key is published").run, { KEYS: keysPath });

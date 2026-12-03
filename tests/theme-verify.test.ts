@@ -186,6 +186,18 @@ describe("verify: an envelope against its package and the keys file", () => {
     expect(reasonOf(check(pkg, envelope, keysText("retired")))).toMatch(/is retired/);
   });
 
+  it("verifies with a key that says it signs themes, alone or with modules", () => {
+    for (const signs of [["themes"], ["themes", "modules"], ["modules", "themes"]]) {
+      expect(check(pkg, envelope, keysText("active", SIGNER, { signs }))).toEqual({ state: "verified", keyId: SIGNER.keyId });
+    }
+  });
+
+  it("refuses a key that signs modules only: for a theme it counts as no key at all, whatever its status", () => {
+    for (const status of ["active", "retired", "revoked"]) {
+      expect(reasonOf(check(pkg, envelope, keysText(status, SIGNER, { signs: ["modules"] })))).toMatch(/doesn't sign themes, so nothing vouches for it/);
+    }
+  });
+
   it("is unsigned with no envelope", () => {
     const payload = packagePayload(pkg);
     const keys = parseKeys(keysText("active"));
@@ -230,6 +242,67 @@ describe("the keys file", () => {
 
   it("takes a well-formed key of each status", () => {
     ["active", "retired", "revoked"].forEach((status) => expect(parseKeys(keysText(status)).ok).toBe(true));
+  });
+
+  it("reads what a key signs: themes only when it doesn't say, as core reads the same file", () => {
+    const signsOf = (extra: Record<string, unknown>): readonly string[] | null => {
+      const keys = parseKeys(keysText("active", SIGNER, extra));
+      return keys.ok ? keys.value[0].signs : null;
+    };
+    expect(signsOf({})).toEqual(["themes"]);
+    expect(signsOf({ signs: ["themes"] })).toEqual(["themes"]);
+    expect(signsOf({ signs: ["modules"] })).toEqual(["modules"]);
+    expect(signsOf({ signs: ["themes", "modules"] })).toEqual(["themes", "modules"]);
+    const shipped = parseKeys(SHIPPED_KEYS);
+    expect(shipped.ok && shipped.value.map((key) => key.signs)).toEqual([["themes"]]);
+  });
+
+  it("takes a theme key and a module key side by side, and only the theme key vouches for a theme", () => {
+    const text = JSON.stringify({ schema: 1, keys: [
+      { keyId: SIGNER.keyId, spki: SIGNER.spki, status: "active", added: ADDED },
+      { keyId: OTHER.keyId, spki: OTHER.spki, status: "active", added: ADDED, signs: ["modules"] },
+    ] });
+    const keys = parseKeys(text);
+    expect(keys.ok && keys.value.map((key) => [key.keyId, key.signs])).toEqual([[SIGNER.keyId, ["themes"]], [OTHER.keyId, ["modules"]]]);
+    const pkg = themePackage();
+    expect(check(pkg, signedEnvelope(pkg), text)).toEqual({ state: "verified", keyId: SIGNER.keyId });
+    expect(reasonOf(check(pkg, signedEnvelope(pkg, OTHER), text))).toMatch(/doesn't sign themes/);
+  });
+
+  it.each<[string, unknown]>([
+    ["an empty list", []],
+    ["a kind it doesn't know", ["plugins"]],
+    ["a kind twice", ["themes", "themes"]],
+    ["a text, not a list", "themes"],
+    ["a list that holds something other than text", ["themes", 1]],
+    ["null", null],
+  ])("refuses a key whose signs is %s, with a plain reason", (_label, signs) => {
+    const keys = parseKeys(keysText("active", SIGNER, { signs }));
+    expect(keys.ok).toBe(false);
+    expect(!keys.ok && keys.error).toBe('Key 1 in the keys file needs "signs" as a list of themes and modules, each once.');
+  });
+
+  it("refuses the whole file for one key's signs, though the key beside it is good", () => {
+    const text = JSON.stringify({ schema: 1, keys: [
+      { keyId: SIGNER.keyId, spki: SIGNER.spki, status: "active", added: ADDED },
+      { keyId: OTHER.keyId, spki: OTHER.spki, status: "active", added: ADDED, signs: ["themes", "plugins"] },
+    ] });
+    const keys = parseKeys(text);
+    expect(!keys.ok && keys.error).toBe('Key 2 in the keys file needs "signs" as a list of themes and modules, each once.');
+    const pkg = themePackage();
+    expect(reasonOf(check(pkg, signedEnvelope(pkg), text))).toMatch(/Key 2 in the keys file needs "signs"/);
+  });
+
+  it("names a key's other fault before its signs, as core does", () => {
+    const keys = parseKeys(keysText("paused", SIGNER, { signs: [] }));
+    expect(!keys.ok && keys.error).toBe("Key 1 in the keys file has a status other than active, retired or revoked.");
+  });
+
+  it("still refuses a field it doesn't know, beside signs or without it", () => {
+    for (const extra of [{ note: "x" }, { note: "x", signs: ["themes"] }]) {
+      const keys = parseKeys(keysText("active", SIGNER, extra));
+      expect(!keys.ok && keys.error).toBe("Key 1 in the keys file must have keyId, spki, status and added, and may have signs.");
+    }
   });
 
   const { publicKey: ecKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
