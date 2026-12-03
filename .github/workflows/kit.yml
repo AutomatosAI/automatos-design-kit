@@ -96,7 +96,10 @@ jobs:
   # reports as kit-lighthouse.
   harness:
     name: Harness shots and axe
-    runs-on: ubuntu-latest
+    # Named, not ubuntu-latest: the Playwright this kit pins (package.json) installs its browsers only on the
+    # Ubuntu releases it knows, and ubuntu-latest moved to one it does not ("Playwright does not support chromium
+    # on ubuntu26.04-x64"), so every shot failed with no browser. Move this with the Playwright pin.
+    runs-on: ubuntu-24.04
     # The shots and the showcase take about 11 minutes; the Lighthouse step has 20 of its own on top.
     timeout-minutes: 45
     steps:
