@@ -3,7 +3,7 @@ import { HeaderUtilities, useCoreNav, useHostPathname } from '@automatos/theme-s
 
 import { PauseToggle } from '../motion/pause-toggle'
 import { THEME_NAME } from '../theme'
-import { activeMenuId, buildMenu } from './menu'
+import { activeMenuIds, buildMenu } from './menu'
 import { MenuList } from './menu-list'
 import { Mark } from './sidebar'
 import styles from './phone.module.css'
@@ -39,7 +39,8 @@ export function PhoneBar({ open, menuId, onMenu }: { readonly open: boolean; rea
 
 export function PhoneMenu({ id, onClose }: { readonly id: string; readonly onClose: () => void }) {
   const nav = useCoreNav()
-  const activeId = activeMenuId(useHostPathname())
+  const menu = buildMenu(nav)
+  const ids = activeMenuIds(useHostPathname(), menu)
   const ref = useRef<HTMLElement>(null)
   useEffect(() => ref.current?.focus(), [])
   return (
@@ -53,7 +54,7 @@ export function PhoneMenu({ id, onClose }: { readonly id: string; readonly onClo
         if (event.key === 'Escape') onClose()
       }}
     >
-      <MenuList menu={buildMenu(nav)} activeId={activeId} />
+      <MenuList menu={menu} ids={ids} />
       <PauseToggle />
     </nav>
   )

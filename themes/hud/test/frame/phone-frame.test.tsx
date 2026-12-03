@@ -265,3 +265,42 @@ describe('the menu', () => {
     outside.remove()
   })
 })
+
+describe('the menu: sub-entries (theme SDK 1.8.0)', () => {
+  beforeEach(() => {
+    setWindowWidth(PHONE_WIDTH)
+    host.setCoreNav(null)
+  })
+
+  it('draws the group as the rail does: the name to its first child, the page marked, the item holding it', () => {
+    host.setPathname('/agents/skills')
+    renderFrame()
+    const { dialog } = openMenu()
+    const name = within(dialog).getByRole('link', { name: /^Agent Management/ })
+    expect(name).toHaveAttribute('href', '/agents')
+    expect(name).not.toHaveAttribute('aria-current')
+    expect(name).toHaveAccessibleName('Agent Management, current section')
+    expect(within(dialog).getByRole('link', { name: 'Skills' })).toHaveAttribute('aria-current', 'page')
+    expect(within(dialog).getByRole('button', { name: 'Hide Agent Management pages' })).toHaveAttribute('aria-expanded', 'true')
+    expect(within(dialog).getByRole('button', { name: 'Show Knowledge Base pages' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('stays open when a toggle is pressed, opening the group without navigating', () => {
+    host.setPathname('/chat')
+    renderFrame()
+    const { dialog } = openMenu()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Show Knowledge Base pages' }))
+    expect(screen.getByRole('dialog', { name: DRAWER_LABEL })).toBe(dialog)
+    expect(host.navigations()).toEqual([])
+    expect(within(dialog).getByRole('link', { name: 'Memory' })).toHaveAttribute('href', '/documents/memory')
+  })
+
+  it('shuts when a sub-entry is followed', () => {
+    host.setPathname('/agents')
+    renderFrame()
+    const { dialog } = openMenu()
+    fireEvent.click(within(dialog).getByRole('link', { name: 'Org Chart' }))
+    expect(host.navigations()).toContainEqual({ method: 'push', href: '/agents/org-chart' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})

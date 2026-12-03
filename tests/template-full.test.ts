@@ -4,8 +4,10 @@
 // packed and checked: no error. Nothing of Play's brand is left where it would show or clash: no html.play rule, no
 // play- keyframe, font or class, no automatos/play, in the files or the built stylesheet. With --mascot none there is
 // no clip, no mascot block and no @automatos/mascot, and the theme still builds. themes/play is as it was.
-// PRD-261 B-01f: both declare /agents a clone, at the vendored core-pages.json's sha of the core file it copies, and
-// check passes it at clonedFrom; one hex digit off, it is a warning there. The clone's own test, on the harness, is
+// PRD-261 B-01f: both declare /agents a clone, at the vendored core-pages.json's sha of the core file it copies, naming
+// core's own keepCorePage list for /agents, and check passes it at clonedFrom; one hex digit off, it is a warning there.
+// Since PRD-291 core's page is the Roster alone: the clone has no number cards, and the theme asks for an SDK from
+// 1.8.0, so its frame's menu reaches Org Chart and Skills. The clone's own test, on the harness, is
 // templates/full/code/test/agents-page.test.tsx (run by packages/theme-harness/test/template-full.test.tsx).
 // Each theme's own style sheet data runs too, from its folder: its look code names every variable it makes with the
 // theme's prefix, so the colours, contrast lines, Copy tokens block and Auto's ring colours are Play's, renamed.
@@ -36,6 +38,16 @@ const MASCOT_PACKAGE = "@automatos/mascot";
 const BRAND = [/html\.play(?![a-z0-9-])/, /(?<![A-Za-z0-9_-])play-/, /automatos\/play/, /@automatos\/theme-play/];
 const CORE_PAGES = fileURLToPath(new URL("../packages/theme-cli/src/core/data/core-pages.json", import.meta.url));
 const AGENTS_ROUTE = "/agents";
+/**
+ * Core's own list for /agents (app/agents/layout.tsx CORE_AGENTS_PARAMS, PRD-291): an old link carrying one of these
+ * draws core's page, which sends it on to the new address (Org Chart, Skills, an agent's page). The clone names it.
+ */
+const CORE_AGENTS_PARAMS = ["tab", "agent", "panel", "agent_id"];
+/** The clone's folder in a made theme, and what it no longer has: core's page draws no number cards (PRD-291). */
+const AGENTS_DIR = "src/components/agents/";
+const STATS_READ = /\buseAgentStats\b/;
+/** The first SDK whose menu items carry sub-entries: below it, nothing would reach Org Chart and Skills. */
+const SUB_ENTRIES_SDK = [1, 8] as const;
 const MASCOT_IMPORT = /\bfrom\s*['"]@automatos\/mascot|\bimport\s*\(\s*['"]@automatos\/mascot/;
 /** Play's look variables' prefix, and the theme's. */
 const PLAY_VARS = /--pl-/g;
@@ -257,12 +269,27 @@ describe("the /agents clone", () => {
   it.each(VARIANTS)("%s: is a clone at the vendored core-pages.json's sha, read through pages/agents, and check passes it", (_label, madeOf) => {
     const made = madeOf();
     const page = jsonOf<Manifest>(made, "theme.json").pages[AGENTS_ROUTE];
-    expect([page.mode, page.keepCorePage]).toEqual(["clone", ["tab", "agent", "panel"]]);
+    expect([page.mode, page.keepCorePage]).toEqual(["clone", CORE_AGENTS_PARAMS]);
     expect(page.clonedFrom.sha).toBe(core.files[page.clonedFrom.path]);
     const report = reportOf(made.check);
     expect(report.checks.clonedFrom).toMatchObject({ level: "pass", clones: [AGENTS_ROUTE], stale: [] });
     expect(report.checks.uses.usedAreas).toEqual(expect.arrayContaining(["pages-agents"]));
     expect(textOf(made, "src/entry.ts")).toContain(`host.registerPage('${AGENTS_ROUTE}', BrightAgents)`);
+  });
+
+  it.each(VARIANTS)("%s: is the Roster alone, as core's page is: no number cards, nothing reads useAgentStats", (_label, madeOf) => {
+    const made = madeOf();
+    const clone = made.files.filter((file) => file.path.startsWith(AGENTS_DIR));
+    expect(clone.map((file) => file.path).sort()).toEqual(
+      ["agents-page.tsx", "agents-roster.tsx", "agents-summary.ts", "agents.module.css"].map((name) => `${AGENTS_DIR}${name}`),
+    );
+    expect(clone.filter((file) => STATS_READ.test(decoder.decode(file.data))).map((file) => file.path)).toEqual([]);
+  });
+
+  it.each(VARIANTS)("%s: asks for an SDK from 1.8.0, so its frame's menu reaches Org Chart and Skills, which the clone draws no tabs for", (_label, madeOf) => {
+    const range = jsonOf<{ engines: { sdk: string } }>(madeOf(), "theme.json").engines.sdk;
+    const match = /^\^(\d+)\.(\d+)\.\d+$/.exec(range);
+    expect([range, Number(match?.[1]), Number(match?.[2]) >= SUB_ENTRIES_SDK[1]]).toEqual([range, SUB_ENTRIES_SDK[0], true]);
   });
 
   it("is a warning at clonedFrom once its sha is one hex digit off, naming the core file's sha", async () => {

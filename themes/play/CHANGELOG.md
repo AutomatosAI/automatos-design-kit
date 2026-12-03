@@ -2,6 +2,22 @@
 
 Play's versions, newest first. A released version's files never change: a change to them is a new version.
 
+## 1.7.0
+
+The menu's sub-entries. Play now needs Automatos with theme SDK 1.8.0 (`engines.sdk` moves from `^1.6.0` to `^1.8.0`):
+the `navigation` area's `children` on the menu's items and `resolveActiveNavChildId`.
+
+- **Sub-entries under Agent Management and Knowledge Base**, in the sidebar and in the phone menu: Roster, Org Chart
+  and Skills; Documents, Database, CodeGraph, Knowledge Graph and Memory. An item's name links to its first
+  sub-entry; a toggle beside it opens and closes the list ("Show ... pages" / "Hide ... pages") and does nothing else,
+  so it leaves the phone menu open. The sub-entries are nested and quieter, the one you are on takes the page's dot,
+  and the item that holds it takes the accent colour and is read out as "current section". A group opens by itself
+  when you are on one of its pages; your own choice holds while you move between its pages and is dropped when you go
+  to another item. It is not stored.
+- Under this version the Agent Management and Knowledge Base pages rely on Play's menu for their sections: the host
+  leaves their own tab rows out for a theme that asks for SDK 1.8.0, so the menu is the way to Org Chart, Skills and
+  the Knowledge Base's sections.
+
 ## 1.6.0
 
 What a reply carries, under each of Auto's replies, as Studio draws it. Play needs Automatos with theme SDK 1.6.0

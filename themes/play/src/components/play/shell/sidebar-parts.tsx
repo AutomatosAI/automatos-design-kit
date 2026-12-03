@@ -6,6 +6,8 @@ import { HostLink, chatHref, useCoreNav, useRecentChats, useStartChat } from '@a
 
 import { buildPlayNav, type PlayNav, type PlayNavGroup, type PlayNavItem } from './play-nav'
 import styles from './play-sidebar.module.css'
+import { type ActiveIds, groupView, type OpenChoices } from './play-sub-entries'
+import { SubEntryGroup } from './sub-entry-group'
 
 /**
  * PRD-260 T-004 — the parts of Play's sidebar (play-sidebar.tsx), in its own words and styles: New chat, a nav link,
@@ -68,14 +70,28 @@ export function NavLink({ item, active }: { readonly item: PlayNavItem; readonly
   )
 }
 
-/** A group: its small caps label over its links; Look has no label and stands alone. */
-export function NavGroupList({ group, activeId }: { readonly group: PlayNavGroup; readonly activeId: string | null }) {
+export interface NavGroupListProps {
+  readonly group: PlayNavGroup
+  readonly ids: ActiveIds
+  readonly choices: OpenChoices
+  readonly onToggle: (itemId: string, open: boolean) => void
+}
+
+/**
+ * A group: its small caps label over its links; Look has no label and stands alone. An item with sub-entries (Play
+ * 1.7.0, SDK 1.8.0) is drawn as a SubEntryGroup; every other item as before.
+ */
+export function NavGroupList({ group, ids, choices, onToggle }: NavGroupListProps) {
   const labelId = useId()
   const list = (
     <ul className={styles.list}>
       {group.items.map((item) => (
         <li key={item.id}>
-          <NavLink item={item} active={activeId === item.id} />
+          {item.children === undefined ? (
+            <NavLink item={item} active={ids.itemId === item.id} />
+          ) : (
+            <SubEntryGroup item={item} view={groupView(item, ids, choices)} onToggle={onToggle} />
+          )}
         </li>
       ))}
     </ul>

@@ -3,12 +3,14 @@ import {
   DELIVERABLES_HREF,
   LOOK_STYLE_HREF,
   LOOKS_HREF,
+  resolveActiveNavChildId,
   resolveActiveNavId,
   type CoreNav,
   type CoreNavItem,
 } from '@automatos/theme-sdk'
 
 import { QUESTS_HREF } from '../routes'
+import type { ActiveIds } from './sub-entries'
 
 /**
  * The pause menu as data (the design's MENU): THEME (Chat, Quests, Inventory: Arcade's own pages), HOST PAGES (the
@@ -23,6 +25,14 @@ export interface MenuItem {
   readonly href: string
   /** Opens in a new tab (Docs). */
   readonly external: boolean
+  /** The host item's sub-entries (SDK 1.8.0); absent when it has none. */
+  readonly children?: readonly MenuChild[]
+}
+
+export interface MenuChild {
+  readonly id: string
+  readonly label: string
+  readonly href: string
 }
 
 export interface MenuGroup {
@@ -39,8 +49,9 @@ export const SPRITES_ITEM: MenuItem = { id: 'arcade-sprites', label: 'Sprite gal
 
 const THEME_HREFS: ReadonlySet<string> = new Set([CHAT_HREF, DELIVERABLES_HREF])
 
-function toItem({ id, label, href, external }: CoreNavItem): MenuItem {
-  return { id, label, href, external }
+function toItem({ id, label, href, external, children }: CoreNavItem): MenuItem {
+  if (children === undefined || children.length === 0) return { id, label, href, external }
+  return { id, label, href, external, children: children.map((child) => ({ id: child.id, label: child.label, href: child.href })) }
 }
 
 export function buildMenu({ primary, footer }: CoreNav): readonly MenuGroup[] {
@@ -64,4 +75,15 @@ export function activeMenuId(pathname: string): string | null {
   if (isUnder(pathname, LOOK_STYLE_HREF)) return SPRITES_ITEM.id
   if (isUnder(pathname, LOOKS_HREF)) return OPTIONS_ITEM.id
   return resolveActiveNavId(pathname)
+}
+
+/**
+ * The item and, when the item is a core item with sub-entries, the sub-entry a path belongs to. Arcade's own items
+ * keep their own rule and never have a child.
+ */
+export function activeMenuIds(pathname: string, { primary, footer }: CoreNav): ActiveIds {
+  const itemId = activeMenuId(pathname)
+  const holder = [...primary, ...footer].find((item) => item.id === itemId)
+  const hasChildren = holder?.children !== undefined && holder.children.length > 0
+  return { itemId, childId: hasChildren ? resolveActiveNavChildId(pathname) : null }
 }

@@ -149,11 +149,12 @@
       "keepCorePage": [
         "tab",
         "agent",
-        "panel"
+        "panel",
+        "agent_id"
       ],
       "clonedFrom": {
         "path": "components/agents/studio/agent-management-studio.tsx",
-        "sha": "4bbcef4e09158bc526623c85574771867895efa3007b55cd537b98379be3427b"
+        "sha": "2f29be11c95641cebd7aac79c241606bcaa65a1dbc112a700f5fc3c272f6cc77"
       }
     }
   },

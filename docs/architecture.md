@@ -12,7 +12,7 @@ says how the parts connect; [cli.md](cli.md) has every command, and each package
 | `@automatos/vite-preset` (`packages/vite-preset`) | The Vite plugin every theme builds with, `automatosTheme()`: the ES library output, the import map's modules left external, one stylesheet scoped under the theme's class, and the source guard | none (`postcss`; `vite` as a peer) |
 | `@automatos/theme-cli` (`packages/theme-cli`) | `automatos-theme`: `pack`, `check`, `new`, `brief`, `clone`, `skin`, `dev`, `shots`, `previews`, `install`, `submit`; the vendored core validators in `src/core/` | vite-preset, theme-harness, theme-rules, look-kit |
 | `@automatos/theme-harness` (`packages/theme-harness`) | The vitest preset a theme's tests run on (jsdom, React, Testing Library, a fake SDK, a fake host) and the browser harness, a mock host page in `app/` | theme-cli (core's manifest validator), theme-sdk, vite-preset |
-| `@automatos/theme-sdk` (`packages/theme-sdk`) | The SDK's type declarations, version 1.6.0, vendored from core; types only | none |
+| `@automatos/theme-sdk` (`packages/theme-sdk`) | The SDK's type declarations, version 1.8.0, vendored from core; types only | none |
 | `@automatos/theme-rules` (`packages/theme-rules`) | The Marketplace review's JS rules, as one table of data | vite-preset (its import refusals) |
 | `@automatos/eslint-plugin` (`packages/eslint-plugin`) | The same rules as ESLint rules, one per code, for a theme's `lint` | theme-rules |
 | `@automatos/look-kit` (`packages/look-kit`) | A kit library: a look's custom properties, Studio's tokens, WCAG contrast, HSL triplets, the look validator | none |
@@ -127,12 +127,15 @@ config of the package's. Its `dist/` must match the package's byte for byte. Tha
 ## What the kit takes from core
 
 The package format belongs to core (`AutomatosAI/automatos-ai`); where the kit and core disagree, core wins and the
-kit is fixed. The kit vendors core's contract at commit `1ebaa9f453cb3cec4e918beade491a1e80a7e219` (host contract
-1.1.0 with the `mobile` block, SDK 1.6.0 with the `voice` and `proactive` areas), the commit
-`packages/theme-cli/src/core/README.md` names: core `main` after the merge of pull request #1718, SDK 1.6.0 (the host's
-cards under each of Auto's replies, `cards.ReplyExtras` and `cards.replyWordsAreInExtras`). Since the previous
-pin, core `main` after the merge of pull request #1424 (SDK 1.5.0), only the SDK's version, its cards types, the SDK's
-name list (`data/sdk-surface.json`) and the corpus's engines cases changed of what the kit takes. The pins since core pull
+kit is fixed. The kit vendors core's contract at commit `45129f3e50a68db22de4612e6e4602ee89f94c69` (host contract
+1.1.0 with the `mobile` block, SDK 1.8.0 with the `voice` and `proactive` areas), the commit
+`packages/theme-cli/src/core/README.md` names: core `main` on 3 Dec 2026, after the merge of pull request #1755, SDK
+1.8.0 (the menu's sub-entries, a core nav item's `children` and `navigation.resolveActiveNavChildId`, and a roster
+agent without `priority_level`; with SDK 1.7.0's optional chat fields for rooms). Since the previous pin, core `main`
+after the merge of pull request #1718 (SDK 1.6.0), these changed of what the kit takes: the SDK's version, its
+navigation, chat and roster types, the SDK's name list (`data/sdk-surface.json`), the host-owned routes (`/rooms`, in
+`package-manifest.ts` and `data/contract.json`), the core page hashes (`data/core-pages.json`: the agents and Knowledge
+Base pages) and the corpus's engines and host-owned page cases. The pins since core pull
 request #1378 hold a reader that refuses what the browser's first paint would drop (`src/first-paint.ts` ports it):
 
 - **The validators**, copied with only their import paths edited, into `packages/theme-cli/src/core/`: core's
@@ -148,7 +151,7 @@ request #1378 hold a reader that refuses what the browser's first paint would dr
   (`review-cases.json`) and its hello test theme (`hello/`). `test/core-corpus.test.ts` holds `pack`'s checks to the
   server's verdicts and `test/review-corpus.test.ts` holds `check` to the server's review stage.
 - **The SDK's types**: `packages/theme-sdk` is core's `frontend/packages/theme-sdk` at the commit its README names
-  (SDK 1.6.0, the commit above), every declaration unchanged.
+  (SDK 1.8.0, the commit above), every declaration unchanged.
 - **Ports**, where core's code is Python: the zip reader and its file kinds (`src/members.ts`, `src/files.ts`,
   `src/check-package.ts`), what it refuses of a theme's first paint (`src/first-paint.ts`), the CSS scope check
   (`@automatos/vite-preset/css-scope`), the review stage (`src/check/`), and the host's first paint

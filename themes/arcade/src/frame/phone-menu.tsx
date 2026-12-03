@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { HeaderUtilities, useCoreNav, useHostPathname } from '@automatos/theme-sdk'
 
 import { PauseToggle } from '../motion/pause-toggle'
-import { activeMenuId, buildMenu } from './menu'
+import { activeMenuIds, buildMenu } from './menu'
 import { MenuGroups } from './pause-menu'
 import { SearchButton } from './status-bar'
 import styles from './handheld.module.css'
@@ -18,7 +18,7 @@ export const PHONE_MENU_LABEL = 'Menu'
 
 export function PhoneMenu({ id, onClose }: { readonly id: string; readonly onClose: () => void }) {
   const nav = useCoreNav()
-  const activeId = activeMenuId(useHostPathname())
+  const ids = activeMenuIds(useHostPathname(), nav)
   const ref = useRef<HTMLElement>(null)
   useEffect(() => ref.current?.focus(), [])
   return (
@@ -40,7 +40,7 @@ export function PhoneMenu({ id, onClose }: { readonly id: string; readonly onClo
         <PauseToggle />
       </div>
       <div className={`${ui.window} ${styles.phoneMenuList}`}>
-        <MenuGroups groups={buildMenu(nav)} activeId={activeId} />
+        <MenuGroups groups={buildMenu(nav)} ids={ids} />
       </div>
     </nav>
   )

@@ -3,13 +3,16 @@ import {
   DELIVERABLES_HREF,
   LOOK_STYLE_HREF,
   LOOKS_HREF,
+  resolveActiveNavChildId,
   resolveActiveNavId,
   type CoreNav,
+  type CoreNavChild,
   type CoreNavItem,
 } from '@automatos/theme-sdk'
 
 import { AGENTS_HREF, TODAY_HREF } from '../routes'
 import { cardSetOf, type CardSet } from '../ui/sets'
+import type { ActiveIds } from './sub-entries'
 
 /**
  * The sidebar's menu as data (the design's Candy Sidebar): Candy's own pages (Today, Chat, Deliverables, Agents),
@@ -26,6 +29,8 @@ export interface MenuItem {
   /** Opens in a new tab (Docs). */
   readonly external: boolean
   readonly set: CardSet
+  /** The host item's sub-entries (SDK 1.8.0); absent for Candy's own pages and for a host item without any. */
+  readonly children?: readonly CoreNavChild[]
 }
 
 export interface Menu {
@@ -47,8 +52,9 @@ const FEATURED_HOST_HREFS: readonly string[] = ['/assignments', '/documents']
 /** The host's items Candy's own pages stand for. */
 const REPLACED_HREFS: ReadonlySet<string> = new Set([CHAT_HREF, DELIVERABLES_HREF])
 
-function hostItem({ id, label, href, external }: CoreNavItem): Omit<MenuItem, 'set'> {
-  return { id, label, href, external }
+function hostItem({ id, label, href, external, children }: CoreNavItem): Omit<MenuItem, 'set'> {
+  const base = { id, label, href, external }
+  return children !== undefined && children.length > 0 ? { ...base, children } : base
 }
 
 function withSets(items: readonly Omit<MenuItem, 'set'>[], from = 0): MenuItem[] {
@@ -78,6 +84,14 @@ export function activeMenuId(pathname: string): string | null {
     [LOOKS_HREF, LOOK_ITEM.id],
   ]
   return own.find(([href]) => isUnder(pathname, href))?.[1] ?? resolveActiveNavId(pathname)
+}
+
+/** The menu item and, for a host item with sub-entries, the sub-entry a path belongs to. */
+export function activeMenuIds(pathname: string, menu: Menu): ActiveIds {
+  const itemId = activeMenuId(pathname)
+  const host = [...menu.main, ...menu.more].find((entry) => entry.id === itemId)
+  const hasChildren = host?.children !== undefined && host.children.length > 0
+  return { itemId, childId: hasChildren ? resolveActiveNavChildId(pathname) : null }
 }
 
 /** Which band a page wears behind its top (the design's heights): Today's tall one, the chat's short one, the rest. */

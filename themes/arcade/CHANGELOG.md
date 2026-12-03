@@ -2,6 +2,27 @@
 
 Arcade's versions, newest first. A released version's files never change: a change to them is a new version.
 
+## 1.3.0
+
+The menu's sub-entries. Arcade now needs Automatos with theme SDK 1.8.0 (`engines.sdk` moves from `^1.6.0` to
+`^1.8.0`): a menu item's `children` and `resolveActiveNavChildId`. Under a theme that asks for `^1.8.0` the host leaves
+out the Agent Management and Knowledge Base pages' own tab rows, so the pause menu is where Org Chart, Skills and the
+Knowledge Base sections are reached.
+
+- An item with sub-entries (Agent Management: Roster, Org Chart, Skills; Knowledge Base: Documents, Database,
+  CodeGraph, Knowledge Graph, Memory) is a group in the pause menu, on the desktop and in the handheld's menu. Its name
+  links to its first sub-entry; a `+` / `-` toggle beside it ("Show Agent Management pages" / "Hide Agent Management
+  pages") opens and closes the list under it and does nothing else, so in the handheld's menu it leaves the menu open.
+- The sub-entries are a list, indented and a step smaller than a menu item, kept in the document with `hidden` while
+  closed. The sub-entry on screen takes the ▶ cursor and `aria-current="page"`; the item that holds it carries an
+  accent bar down its left edge, no cursor, and a hidden ", current section" after its name.
+- A group is open by itself while its item is the page. The toggle's choice holds while you move between that item's
+  own pages and is dropped when you leave for another item, so it opens by itself when you come back. The choice is
+  never stored.
+- The arrow keys stop on a group's name, its toggle and each visible sub-entry; a closed group's sub-entries are
+  skipped. Names, toggles and sub-entries are 44 px high targets, the toggle 44 px wide. No colour or token is added.
+- An item without sub-entries is drawn as before.
+
 ## 1.2.0
 
 What a reply carries, under each of Auto's replies, as Studio draws it. Arcade now needs Automatos with theme SDK

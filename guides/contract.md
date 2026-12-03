@@ -42,7 +42,7 @@ Schema `automatos-theme/v1`. Every field is checked; a field the host does not k
 | `id` | yes | `publisher/slug`, lower-case letters, digits and dashes. The `automatos` publisher is reserved. |
 | `name` | yes | One line of plain text, at most 60 characters |
 | `version` | yes | `MAJOR.MINOR.PATCH`. A version once submitted is spent: the same version with other bytes, or a lower one, is refused. |
-| `engines` | yes | `{"automatos": "^1.1.0", "sdk": "^1.1.0"}`: the host contract and SDK versions the theme runs on. The host is 1.1.0 and the SDK 1.6.0; a theme that uses the SDK's `voice` area names `"sdk": "^1.2.0"`, one that uses its `proactive` area `"sdk": "^1.3.0"`, one that reads a message's `knownParts`, `BriefVoice`'s `onSpeakingRow` or `useRateBrief` `"sdk": "^1.4.0"`, one that uses the chat controller's `agentId`, `chooseAgent`, `planMode` or `setPlanMode`, or a roster agent's `configuration`, `"sdk": "^1.5.0"`, and one that places `ReplyExtras` or asks `replyWordsAreInExtras`, `"sdk": "^1.6.0"`. |
+| `engines` | yes | `{"automatos": "^1.1.0", "sdk": "^1.1.0"}`: the host contract and SDK versions the theme runs on. The host is 1.1.0 and the SDK 1.8.0; a theme that uses the SDK's `voice` area names `"sdk": "^1.2.0"`, one that uses its `proactive` area `"sdk": "^1.3.0"`, one that reads a message's `knownParts`, `BriefVoice`'s `onSpeakingRow` or `useRateBrief` `"sdk": "^1.4.0"`, one that uses the chat controller's `agentId`, `chooseAgent`, `planMode` or `setPlanMode`, or a roster agent's `configuration`, `"sdk": "^1.5.0"`, one that places `ReplyExtras` or asks `replyWordsAreInExtras`, `"sdk": "^1.6.0"`, one that reads a message's `author` or a conversation's `kind` or `members` `"sdk": "^1.7.0"`, and one whose frame draws the menu's sub-entries (a nav item's `children`, `resolveActiveNavChildId`) `"sdk": "^1.8.0"`. The range also tells the host what the frame draws: under a range that starts at 1.8.0 or later, the Agent Management and Knowledge Base pages leave out their own tab rows, so such a frame must draw the sub-entries ([sdk.md](sdk.md#sub-entries-sdk-180)). |
 | `base` | yes | `studio` or `classic`: the design the host draws wherever the theme has none of its own |
 | `htmlClass` | yes | The theme's class on `<html>`: 3 to 32 lower-case letters, digits or dashes, starting with a letter. The host keeps `studio`, `classic`, `dark`, `light` and `system`; any other class that fits, `play` included, is any theme's. |
 | `minWidth` | yes | Pixels, 0 to 3840. Below it the host draws its own pages and chrome. |
@@ -143,7 +143,7 @@ A page entry is `{"mode": "own" | "clone", "keepCorePage": [...], "clonedFrom": 
   |---|---|---|
   | `/chat` | `repo`, `runtime`, `mode` | |
   | `/deliverables` | `tab`, `post`, `artifact_type` | `tab=outputs` |
-  | `/agents` | `tab`, `agent`, `panel` | `tab=roster` |
+  | `/agents` | `tab`, `agent`, `panel`, `agent_id` | `tab=roster` |
   | `/assignments` | `tab`, `id` | `tab=missions` |
   | `/command-center` | `tab`, `openExecution`, `recipeId`, `task_id` | `tab=summary` |
   | `/playbooks` | `id` | |
@@ -161,11 +161,11 @@ lower-case letters, digits and dashes), registered with `host.registerRoute(path
 ## Host-owned routes
 
 These are always the host's: sign-in, security and roles, admin, the Marketplace, the theme menu and look pages, safe
-mode, the root of the theme routes, the API and the public AI-content check. A theme can't replace them, nor any page
-below them.
+mode, the root of the theme routes, the API, the public AI-content check and the rooms (team chat for people and
+agents). A theme can't replace them, nor any page below them.
 
 `/sign-in`, `/sign-up`, `/auth`, `/sso-callback`, `/reset-password`, `/accept-invitation`, `/settings`, `/team`,
-`/admin`, `/marketplace`, `/looks`, `/safe-mode`, `/x`, `/api`, `/dev`, `/verify`
+`/admin`, `/marketplace`, `/looks`, `/safe-mode`, `/x`, `/api`, `/dev`, `/verify`, `/rooms`
 
 `/looks` and `/looks/style` stay the host's pages: the host draws the theme's `lookEditor@1` and `styleSheet@1` in them.
 

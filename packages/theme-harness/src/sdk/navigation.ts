@@ -2,14 +2,15 @@
  * PRD-261 B-02b: the fake of SDK area `navigation`. It mirrors core's frontend/lib/theme-sdk/navigation.tsx
  * (at 101a0bf33f64fb4f89af81b4293415be60b661ac): the same route constants and builders (lib/ticket-links.ts),
  * the same href rules (internal/href.ts: a path inside the app, or https out of it; anything else is a
- * TypeError), and the core nav (internal/core-menu.ts). The App Router is a spy: push and replace move the
+ * TypeError), and the core nav (internal/core-menu.ts; SDK 1.8.0: its items' `children` and
+ * resolveActiveNavChildId). The App Router is a spy: push and replace move the
  * fake URL (useHostPathname, useHostSearchParams) and every call is kept (host.navigations()); HostLink is an
  * <a>, and a plain click on a path inside the app is a push, as next/link's is.
  */
 import type { CoreNav, HostLinkProps, HostQuestionRef, HostRouter } from '@automatos/theme-sdk'
 import { createElement, forwardRef, useMemo, type MouseEvent } from 'react'
 import { cell, log, refuse } from '../internal/cell.ts'
-import { activeMenuId, buildCoreNav } from '../internal/core-menu.ts'
+import { activeChildId, activeMenuId, buildCoreNav } from '../internal/core-menu.ts'
 import { useCurrentEdition, useCurrentRole } from './context.ts'
 
 type Sdk = typeof import('@automatos/theme-sdk')
@@ -146,6 +147,13 @@ export const useCoreNav = ((): CoreNav => {
 
 /** navigation.tsx:109 over lib/studio-menu.ts:96. */
 export const resolveActiveNavId = ((path: string): string | null => activeMenuId(path)) satisfies Sdk['resolveActiveNavId']
+
+/**
+ * SDK 1.8.0: navigation.tsx:121 at 45129f3e50a68db22de4612e6e4602ee89f94c69 over lib/menu/active.ts: the sub-entry of
+ * the item resolveActiveNavId names, or null. Like resolveActiveNavId it reads the harness's own menu (core's), not a
+ * menu a test set with setCoreNav.
+ */
+export const resolveActiveNavChildId = ((path: string): string | null => activeChildId(path)) satisfies Sdk['resolveActiveNavChildId']
 
 /** The controls of this area, gathered by host.ts. */
 export const navigationControls = Object.freeze({

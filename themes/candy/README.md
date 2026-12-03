@@ -17,7 +17,8 @@ something the SDK doesn't give, Candy leaves it out (below).
 
 - `frame@1`: at 1024 px and up, the sidebar (the Candy mark, Auto's card, Today, Chat, Deliverables and Agents, the
   host's Missions and Playbooks page and Knowledge Base, More with the rest of the host's menu, Look, Pause motion and
-  the workspace), the band behind the top of each page, and the host's header utilities. From 360 px to 1023 px, the
+  the workspace; from 1.3.0, on SDK 1.8.0, Knowledge Base and Agent Management draw their sub-entries as a group with a
+  toggle, on the phone's sheet too), the band behind the top of each page, and the host's header utilities. From 360 px to 1023 px, the
   design's phone: a top bar (menu, mark, the host's utilities), a menu sheet with every page, and a floating tab bar
   (Today, Chat, the host's voice button raised in the middle, Shelf, Team). The frame draws its own asleep screen
   (`asleep@1`) while the backend doesn't answer.

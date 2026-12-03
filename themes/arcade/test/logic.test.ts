@@ -3,7 +3,7 @@
 // on grass in their own region, the same tile for the same id), the dialogue's typing (the design's speeds, capped
 // for long replies), what the dialogue box says, the party's state words, the quests' regions and steps, the
 // Inventory's words, and the pause menu's groups. The rows are made up.
-import type { ActivityFeed, Deliverable, HostChatMessage, Mission, NeedsYou, RosterAgent } from '@automatos/theme-sdk'
+import type { ActivityFeed, CoreNav, Deliverable, HostChatMessage, Mission, NeedsYou, RosterAgent } from '@automatos/theme-sdk'
 import { describe, expect, it } from 'vitest'
 
 import { MASCOT_STATES } from '@automatos/mascot/types'
@@ -15,10 +15,36 @@ import { needyNames, partyOf, workingIds } from '../src/chat/party-rows.ts'
 import { GREETING, portraitState, sayingOf, wordsOf, YOUR_MOVE } from '../src/chat/saying.ts'
 import { typedAfter, TYPE_CAP_TICKS } from '../src/chat/typewriter.ts'
 import { countLine, filtersOf, itemDate, itemKind, TABS, typeWord } from '../src/deliverables/inventory.ts'
-import { activeMenuId, buildMenu } from '../src/frame/menu.ts'
+import { activeMenuId, activeMenuIds, buildMenu } from '../src/frame/menu.ts'
 import { missionStatus, questCount } from '../src/quests/quests.ts'
 
 const STAMP = '2026-10-14T09:00:00+00:00'
+
+/** The host's menu as it serves the two items with sub-entries (the harness's own menu has the same). */
+const SUB_NAV: CoreNav = {
+  primary: [
+    {
+      id: 'agents', label: 'Agent Management', description: null, href: '/agents', group: 'WORKFORCE', external: false,
+      children: [
+        { id: 'agents/roster', label: 'Roster', href: '/agents' },
+        { id: 'agents/org-chart', label: 'Org Chart', href: '/agents/org-chart' },
+        { id: 'agents/skills', label: 'Skills', href: '/agents/skills' },
+      ],
+    },
+    { id: 'tools', label: 'Tools & Integrations', description: null, href: '/tools', group: 'WORKFORCE', external: false },
+    {
+      id: 'kb', label: 'Knowledge Base', description: null, href: '/documents', group: 'WORKFORCE', external: false,
+      children: [
+        { id: 'kb/documents', label: 'Documents', href: '/documents' },
+        { id: 'kb/database', label: 'Database', href: '/documents/database' },
+        { id: 'kb/codegraph', label: 'CodeGraph', href: '/documents/codegraph' },
+        { id: 'kb/knowledge-graph', label: 'Knowledge Graph', href: '/documents/knowledge-graph' },
+        { id: 'kb/memory', label: 'Memory', href: '/documents/memory' },
+      ],
+    },
+  ],
+  footer: [],
+}
 
 function message(fields: Partial<HostChatMessage> & Pick<HostChatMessage, 'id' | 'role'>): HostChatMessage {
   return {
@@ -167,5 +193,22 @@ describe('the pause menu', () => {
     ])
     expect([activeMenuId('/deliverables'), activeMenuId('/looks/style'), activeMenuId('/x/quests')])
       .toEqual(['arcade-inventory', 'arcade-sprites', 'arcade-quests'])
+  })
+
+  it("carries the sub-entries of the host's agents and kb items, and none on an item without", () => {
+    const items = buildMenu(SUB_NAV)[1].items
+    expect(items.find((entry) => entry.id === 'agents')?.children?.map((child) => child.label))
+      .toEqual(['Roster', 'Org Chart', 'Skills'])
+    expect(items.find((entry) => entry.id === 'kb')?.children?.map((child) => child.href))
+      .toEqual(['/documents', '/documents/database', '/documents/codegraph', '/documents/knowledge-graph', '/documents/memory'])
+    expect(items.find((entry) => entry.id === 'tools')).not.toHaveProperty('children')
+  })
+
+  it('asks for the sub-entry only when the active item is a host item with children', () => {
+    const nav = SUB_NAV
+    expect(activeMenuIds('/agents/skills', nav)).toEqual({ itemId: 'agents', childId: 'agents/skills' })
+    expect(activeMenuIds('/documents', nav)).toEqual({ itemId: 'kb', childId: 'kb/documents' })
+    expect(activeMenuIds('/tools', nav)).toEqual({ itemId: 'tools', childId: null })
+    expect(activeMenuIds('/x/quests', nav)).toEqual({ itemId: 'arcade-quests', childId: null })
   })
 })

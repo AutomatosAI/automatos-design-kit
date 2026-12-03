@@ -47,6 +47,16 @@ On SDK 1.5.0 (`engines.sdk` `^1.5.0`), under the message box (`components/play/c
   (`/chat?repo=.`), Plan a toggle on the host's Plan switch (`planMode`, `setPlanMode`), Mission a link to Missions
   (`/assignments?tab=missions`), drawn as Play's outlined pills.
 
+## Sub-entries in the menu (1.7.0)
+
+On SDK 1.8.0 (`engines.sdk` `^1.8.0`), the menu draws the sub-entries of Agent Management (Roster, Org Chart, Skills)
+and Knowledge Base (Documents, Database, CodeGraph, Knowledge Graph, Memory), in the sidebar and the phone menu alike.
+The host leaves those pages' own tab rows out for a theme that asks for 1.8.0, so this menu is the way to those
+sections. `components/play/shell/play-sub-entries.ts` holds the pure view model (which page, open or shut, the toggle's
+words) and `useOpenChoices`, the person's choices (view state in the menu, never stored); `sub-entry-group.tsx` draws a
+group, `main-nav.tsx` holds the choices for the nav, and `play-nav.ts` asks `resolveActiveNavChildId` only where the
+active item has children.
+
 ## Under each reply (1.6.0)
 
 On SDK 1.6.0 (`engines.sdk` `^1.6.0`), the host's own cards for what a reply carries stand under each of Auto's

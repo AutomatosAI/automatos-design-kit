@@ -3,20 +3,34 @@
 `pack` refuses what the core reader refuses. The manifest, look and prepaint checks are the core's own
 TypeScript twins of the server's validators, copied here with only the edits listed below so the two cannot drift by accident.
 
-Source: `AutomatosAI/automatos-ai` at `1ebaa9f453cb3cec4e918beade491a1e80a7e219`, core `main` after the merge of pull
-request #1718 on 2 Dec 2026, SDK 1.6.0 (the host's cards under each of Auto's replies: `cards.ReplyExtras` and
-`cards.replyWordsAreInExtras`; `contract.py`'s and `shared-modules.json`'s `SDK_VERSION` 1.6.0, the host contract
-still 1.1.0; the core corpus's two exact engines cases move to 1.6.0 and its newer minor sdk case to `^1.7.0`). The
-pull request's own commit, `134ac9145e1496c9aa2c73fd38218745c3d4f461`, was the pin until it merged; of what the kit
-takes, nothing changed at the merge. Since `678411e6f109e8af854db00a75db223f9f882b0d`, the kit's previous pin (SDK
-1.5.0, core `main` after the merge of pull request #1424 on 5 Nov 2026), only `host.ts` (`SDK_VERSION`) changed here,
-with the corpus's `cases.json` (those three cases), `data/sdk-surface.json` (the `cards` area adds `ReplyExtras` and
-`replyWordsAreInExtras`) and the commit in `data/contract.json`, whose lists are the same (`contract.py` changed its
-`SDK_VERSION` and a comment): none of the copied validators, `plain-line.ts`, `constants.ts`, `validate.ts`,
-`review-cases.json`, `hello/` or `data/core-pages.json` changed in core, nor `boot.ts`, `boot-sanitize.ts`,
-`first-paint.ts` or `first_paint.py`; of the review stage's sources none changed (`review_stage.py`, `scan.py`,
-`sdk_uses.py`, `audio_capture.py`, `drift.py`, `listings.py`, `mobile_contrast.py`, nor their tests), and `review.py`,
-which the kit doesn't port, changed only where an approval asks whether the edition has the isolated stage.
+Source: `AutomatosAI/automatos-ai` at `45129f3e50a68db22de4612e6e4602ee89f94c69`, core `main` on 3 Dec 2026, after
+the merge of pull request #1755, SDK 1.8.0 (sub-entries in the menu, PRD-291, from pull request #1745: a core nav
+item's optional `children` and `navigation.resolveActiveNavChildId`, and `RosterAgent` no longer declares its optional
+`priority_level`; with SDK 1.7.0's optional chat fields for rooms, PRD-289: a message's `author`, a conversation's
+`kind` and `members`; `contract.py`'s and `shared-modules.json`'s `SDK_VERSION` 1.8.0, the host contract still
+1.1.0). Since `1ebaa9f453cb3cec4e918beade491a1e80a7e219`, the kit's previous pin (SDK 1.6.0, core `main` after the
+merge of pull request #1718 on 2 Dec 2026), these changed here: `package-manifest.ts` (`HOST_OWNED_ROUTES` adds
+`/rooms`, team chat, which no theme replaces, PRD-289 D9, and its comment says so), `host.ts` (`SDK_VERSION`), the
+corpus's `cases.json` (its two exact engines cases move to 1.8.0 and its newer minor sdk case to `^1.9.0`; four cases
+are added: `^1.7.0` and `^1.6.0` accepted, `1.7.0` named exactly refused, and `/rooms` refused as a host-owned page),
+`data/core-pages.json` (new hashes for `app/agents/page.tsx`,
+`components/agents/studio/agent-management-studio.tsx` and `components/documents/document-management.tsx`: the agents
+and Knowledge Base pages leave out their own tab rows under a frame that draws sub-entries), `data/sdk-surface.json`
+(the `navigation` area adds `resolveActiveNavChildId`) and `data/contract.json` (its commit, and `HOST_OWNED_ROUTES`
+adds `/rooms`). None of the other copied validators (`css-value.ts`, `look-schema.ts`, `mobile-manifest.ts`,
+`engines.ts`), `plain-line.ts`, `constants.ts`, `validate.ts`, `review-cases.json` or `hello/` changed in core, nor
+`boot.ts`, `boot-sanitize.ts`, `first-paint.ts`, `looks/paint.ts`, `looks/spec.ts` or `first_paint.py`; of the review
+stage's sources none changed (`review_stage.py`, `scan.py`, `sdk_uses.py`, `audio_capture.py`, `drift.py`,
+`listings.py`, `mobile_contrast.py`, nor their tests), and `review.py`, which the kit doesn't port, changed only where
+it checks a theme's signature (it now names the kind of key a theme is signed with; the signed text is the same).
+
+At the previous pin (`1ebaa9f453cb3cec4e918beade491a1e80a7e219`, SDK 1.6.0: the host's cards under each of Auto's
+replies, `cards.ReplyExtras` and `cards.replyWordsAreInExtras`), the pull request's own commit,
+`134ac9145e1496c9aa2c73fd38218745c3d4f461`, had been the pin until it merged, and nothing the kit takes changed at the
+merge. Since `678411e6f109e8af854db00a75db223f9f882b0d`, the pin before it (SDK 1.5.0, core `main` after the merge of
+pull request #1424 on 5 Nov 2026), only `host.ts` (`SDK_VERSION`) had changed here, with the corpus's `cases.json`
+(its two exact engines cases to 1.6.0, its newer minor sdk case to `^1.7.0`), `data/sdk-surface.json` (the `cards` area
+added `ReplyExtras` and `replyWordsAreInExtras`) and the commit in `data/contract.json`, whose lists were the same.
 
 | File here | Core file | Edits |
 |---|---|---|
@@ -51,24 +65,26 @@ commit above:
 
 | File here | Core file | sha256 |
 |---|---|---|
-| `data/core-pages.json` | `orchestrator/services/themes/data/core-pages.json` | `7e75db4867bfea7450f68e31f5d1a7e073404b1107876d57a83d3b180b6539ba` |
-| `data/sdk-surface.json` | `orchestrator/services/themes/data/sdk-surface.json` | `9a4331b426e7bb1f2d2d833ab9a5570de32ecf9ef7532c4689d31a4035165a1e` |
+| `data/core-pages.json` | `orchestrator/services/themes/data/core-pages.json` | `dbfa6f4add43a8a2a96637e4808b0a454ab8dda70615dc45ff09964ae20ba06c` |
+| `data/sdk-surface.json` | `orchestrator/services/themes/data/sdk-surface.json` | `9a8e5db07b8fd5eb670bd5517a19c5f53a7827f674aaee6a474785f4a144f4cc` |
 
 ## `data/contract.json` (the guides' lists)
 
 The guides (`guides/`) are held to core's slot ids, pages and host-owned routes through one more data file. Core has
 no such file: `data/contract.json` is four lists of `orchestrator/services/themes/contract.py` at the commit above
-(that file's sha256 there: `29332b01af23f944fd6a469a3f9e72026dc6574cf87ab0adf2011a83e948b76f`), written as JSON with
+(that file's sha256 there: `77cecae8dd0a0afb9bdd3b15fa11a4c988d58b70fd6bee04c3e3881e4f7b76d1`), written as JSON with
 no other edit: `KNOWN_SLOTS`, `REQUIRED_SLOTS`, `PAGE_SOURCES` (its keys are the routes a theme may replace) and
-`HOST_OWNED_ROUTES`. The four lists are the same as at `101a0bf33f64fb4f89af81b4293415be60b661ac`: since then
-contract.py changed only its reserved `htmlClass` names, its `SDK_VERSION` (1.6.0), its package cap (32 MB), its
-`PREPAINT_VALUE_MAX` (200, the first paint's longest value) and comments.
+`HOST_OWNED_ROUTES`. Since the previous pin, `1ebaa9f453cb3cec4e918beade491a1e80a7e219`, `HOST_OWNED_ROUTES` adds
+`/rooms` (PRD-289 D9), and contract.py changed otherwise only its `SDK_VERSION` (1.8.0) and comments. The other three
+lists are the same as at `101a0bf33f64fb4f89af81b4293415be60b661ac`: from then to the previous pin contract.py changed
+only its reserved `htmlClass` names, its `SDK_VERSION` (1.6.0), its package cap (32 MB), its `PREPAINT_VALUE_MAX`
+(200, the first paint's longest value) and comments.
 `tests/guides.test.ts` holds the file to the sha256 below and to the copies of the same lists in
 `package-manifest.ts`.
 
 | File here | Core source | sha256 |
 |---|---|---|
-| `data/contract.json` | `orchestrator/services/themes/contract.py`, four lists | `401d642eba61cac60f4f0f0241b944581cc35bda4779bb10697e50f1f60d6b9e` |
+| `data/contract.json` | `orchestrator/services/themes/contract.py`, four lists | `7e2c441804ccd523ee7406314419e7736929decaa6c0cf5f911c7d3def31eeee` |
 
 It is written with python3 alone (contract.py imports only the standard library), from a core checkout:
 

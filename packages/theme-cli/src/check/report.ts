@@ -26,11 +26,11 @@ import {
 
 /**
  * The core repo and commit whose review checks this port reproduces (src/core/README.md's Source line): core `main`
- * after the merge of its SDK 1.6.0 pull request, #1718 (its review checks are those of core `main` after #1383, SDK
- * 1.4.0).
+ * on 3 Dec 2026, after the merge of pull request #1755, with SDK 1.8.0 (its review checks are those of core `main`
+ * after #1383, SDK 1.4.0).
  */
 export const CORE_REPO = 'AutomatosAI/automatos-ai'
-export const CORE_SHA = '1ebaa9f453cb3cec4e918beade491a1e80a7e219'
+export const CORE_SHA = '45129f3e50a68db22de4612e6e4602ee89f94c69'
 
 export const REPORT_SCHEMA = 'automatos-theme-scan/v2'
 export const STAGE = 'C-02a'

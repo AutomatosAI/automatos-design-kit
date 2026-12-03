@@ -62,6 +62,13 @@ From 1.3.0, on SDK 1.4.0's message parts, the row Auto is reading and the brief'
   reads (under reduced motion every row at once, only the marker moving); and its thumbs, USEFUL and NOT USEFUL, once
   per brief.
 
+From 1.7.0, on SDK 1.8.0 (`engines.sdk` `^1.8.0`), the menu's sub-entries: the rail and the phone's menu draw an item's
+`children` (Agent Management's Roster, Org Chart and Skills; the Knowledge Base's sections) as a group. The name links to
+the first sub-entry, a toggle beside it opens and closes the list, the sub-entry that is the page takes the rail's marker
+(`aria-current`, the accent, the 2 px bar) and the item that holds it takes the accent text alone, with ", current
+section" for a screen reader (`src/frame/rail-group.tsx`, `src/frame/sub-entries.ts`). The host leaves those pages' own
+tab rows out under `^1.8.0`, so this is how they are reached.
+
 From 1.6.0, on SDK 1.6.0, the host's own cards for what a reply carries:
 
 - **Under each reply**, in AUTO's row after the host's ticket and withdraw cards and before the receipts and the SAY

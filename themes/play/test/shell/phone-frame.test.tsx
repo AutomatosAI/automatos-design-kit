@@ -244,6 +244,26 @@ describe('the phone menu', () => {
     expect(button).not.toHaveFocus()
   })
 
+  it("draws a group's sub-entries as the sidebar does; its toggle leaves the menu open and a sub-entry followed shuts it (Play 1.7.0)", () => {
+    host.setCoreNav(null)
+    host.setPathname('/chat')
+    renderFrame()
+    const { dialog } = openMenu()
+    const main = within(dialog).getByRole('navigation', { name: 'Main' })
+    const toggle = within(main).getByRole('button', { name: 'Show Agent Management pages' })
+    expect(within(main).getByRole('link', { name: 'Agent Management' })).toHaveAttribute('href', '/agents')
+    expect(within(main).queryByRole('link', { name: 'Org Chart' })).toBeNull()
+    fireEvent.click(toggle)
+    expect(screen.getByRole('dialog', { name: MENU_TITLE })).toBe(dialog)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(host.navigations()).toEqual([])
+    const orgChart = within(main).getByRole('link', { name: 'Org Chart' })
+    expect(document.getElementById(toggle.getAttribute('aria-controls') ?? '')).toContainElement(orgChart)
+    fireEvent.click(orgChart)
+    expect(host.navigations()).toContainEqual({ method: 'push', href: '/agents/org-chart' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('shuts for New chat, which starts a fresh chat', () => {
     host.setPathname('/chat')
     renderFrame()

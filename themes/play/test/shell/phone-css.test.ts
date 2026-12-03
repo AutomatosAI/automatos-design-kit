@@ -16,6 +16,7 @@ import { declaredFor, tokenValue } from '../support/rule-values.ts'
 
 const THEME_CSS = 'app/play-theme.css'
 const PHONE_CSS = 'components/play/shell/phone.module.css'
+const SIDEBAR_CSS = 'components/play/shell/play-sidebar.module.css'
 const TAP = 'var(--pl-tap-min)'
 const PHONE_INSET = 'var(--pl-space-4)'
 /** Every @media prelude in a stylesheet, whitespace collapsed. */
@@ -120,6 +121,13 @@ describe('the phone bar and its menu', () => {
     const words = declaredFor(PHONE_CSS, '.wordmarkText')
     expect([words.get('overflow'), words.get('text-overflow')]).toEqual(['hidden', 'ellipsis'])
     expect(declaredFor(PHONE_CSS, '.places').get('flex')).toBe('none')
+  })
+
+  it("makes a group's toggle a 44 px square and its sub-entries 44 px high, and draws nothing of a shut list (Play 1.7.0)", () => {
+    const toggle = declaredFor(SIDEBAR_CSS, ':global(html.play) .groupToggle')
+    expect([toggle.get('width'), toggle.get('height')]).toEqual([TAP, TAP])
+    expect(declaredFor(SIDEBAR_CSS, '.navLink').get('min-height')).toBe(TAP)
+    expect(declaredFor(SIDEBAR_CSS, ':global(html.play) .subList[hidden]').get('display')).toBe('none')
   })
 
   it('draws nothing of the menu while it is shut, and leaves glass to tap beside it when open', () => {
