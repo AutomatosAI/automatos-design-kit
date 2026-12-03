@@ -89,6 +89,96 @@
   color: var(--hud-text-2);
 }
 
+/*
+ * An item with sub-entries (SDK 1.8.0): its name link and, beside it, the toggle (a 44 px square, as every tap target
+ * is). The item that holds the page keeps the accent text and nothing more (no fill, no bar: those are the page's).
+ */
+.row {
+  display: flex;
+  align-items: stretch;
+}
+
+.row .link {
+  flex: 1;
+  min-width: 0;
+}
+
+.row[data-holds="true"] .link {
+  color: var(--hud-accent-text);
+}
+
+.toggle {
+  flex: none;
+  width: var(--hud-tap-min);
+  min-height: var(--hud-tap-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--hud-text-2);
+  font: 500 14px/1 var(--hud-font-mono);
+  cursor: pointer;
+}
+
+.toggle:hover {
+  color: var(--hud-text);
+  background: var(--hud-panel-fill);
+}
+
+/* The sub-entries, nested under the item on a hairline and a step quieter: regular weight, one size down. */
+.sub {
+  margin: 0 0 0 var(--hud-space-3);
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--hud-line);
+}
+
+/* A shut list stays in the document for aria-controls, and is not drawn. */
+.sub[hidden] {
+  display: none;
+}
+
+.subLink {
+  min-height: var(--hud-tap-min);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--hud-space-3);
+  color: var(--hud-text-2);
+  font: 400 11px/1.2 var(--hud-font-mono);
+  letter-spacing: var(--hud-tracking-label);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.subLink:hover {
+  color: var(--hud-text);
+  background: var(--hud-panel-fill);
+}
+
+.subLink[aria-current="page"] {
+  color: var(--hud-accent-text);
+  background: var(--hud-accent-fill);
+  box-shadow: inset 2px 0 0 var(--hud-accent);
+}
+
+/* Said to screen readers only. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* A recent conversation: its title in mono, in its own words (sentence case), cut to one line. */
 .recent {
   min-height: var(--hud-tap-min);

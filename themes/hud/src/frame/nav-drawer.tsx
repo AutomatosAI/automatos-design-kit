@@ -32,16 +32,16 @@ export interface NavDrawerProps {
 
 /** The rail's lists: the pages in their groups, RECENT, then Docs and Settings. */
 function DrawerNav() {
-  const { nav, activeId } = useRailNav()
+  const { nav, state } = useRailNav()
   return (
     <>
       <nav aria-label={NAV_LABEL} className={styles.nav}>
         {nav.groups.map((group) => (
-          <RailGroupList key={group.id} group={group} activeId={activeId} />
+          <RailGroupList key={group.id} group={group} state={state} />
         ))}
       </nav>
       <RecentList />
-      {nav.footer.length > 0 && <RailList items={nav.footer} activeId={activeId} label={MORE_LABEL} />}
+      {nav.footer.length > 0 && <RailList items={nav.footer} state={state} label={MORE_LABEL} />}
     </>
   )
 }

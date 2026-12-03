@@ -3,7 +3,7 @@
 // colour, RECENT's latest conversations under the nav, Docs and Settings at the foot, and every link the SDK's
 // HostLink. buildRailNav is pure; the rail is drawn on the kit's harness. Every chat is made up.
 import type { CoreNav } from '@automatos/theme-sdk'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { host } from '@automatos/theme-harness/host'
 import { buildRailNav, CONVERSATIONS_ITEM, resolveRailActiveId } from '../../src/frame/rail-nav.ts'
@@ -118,5 +118,110 @@ describe('RECENT', () => {
     render(<SideRail />)
     await waitFor(() => expect(host.conversationsAsked().length).toBeGreaterThan(0))
     expect(screen.queryByRole('group', { name: RECENT_LABEL })).toBeNull()
+  })
+})
+
+describe('the rail: sub-entries (theme SDK 1.8.0)', () => {
+  const AGENTS = 'Agent Management'
+  const KB = 'Knowledge Base'
+  const name = (label: string): HTMLElement => screen.getByRole('link', { name: new RegExp(`^${label}`) })
+  const toggle = (label: string, open: boolean): HTMLElement =>
+    screen.getByRole('button', { name: `${open ? 'Hide' : 'Show'} ${label} pages` })
+  const listOf = (button: HTMLElement): HTMLElement | null => document.getElementById(button.getAttribute('aria-controls') ?? '')
+  const at = (path: string): void => {
+    act(() => host.setPathname(path))
+  }
+
+  it("draws the item open on its page: its name links to its first child, the page is Roster, the item only holds it", () => {
+    host.setPathname('/agents')
+    render(<SideRail />)
+    expect(name(AGENTS)).toHaveAttribute('href', '/agents')
+    expect(name(AGENTS)).not.toHaveAttribute('aria-current')
+    expect(name(AGENTS)).toHaveAccessibleName('Agent Management, current section')
+    expect(screen.getByRole('link', { name: 'Roster' })).toHaveAttribute('aria-current', 'page')
+    const button = toggle(AGENTS, true)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(listOf(button)).not.toHaveAttribute('hidden')
+    expect(within(listOf(button) as HTMLElement).getAllByRole('link').map((link) => link.textContent)).toEqual(['Roster', 'Org Chart', 'Skills'])
+  })
+
+  it('marks Skills as the page at /agents/skills, and only it', () => {
+    host.setPathname('/agents/skills')
+    render(<SideRail />)
+    const current = within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link').filter((link) => link.getAttribute('aria-current') === 'page')
+    expect(current.map((link) => link.textContent)).toEqual(['Skills'])
+  })
+
+  it('has Knowledge Base hold the page and Memory be the page at /documents/memory', () => {
+    host.setPathname('/documents/memory')
+    render(<SideRail />)
+    expect(name(KB)).toHaveAttribute('href', '/documents')
+    expect(name(KB)).not.toHaveAttribute('aria-current')
+    expect(name(KB)).toHaveAccessibleName('Knowledge Base, current section')
+    expect(screen.getByRole('link', { name: 'Memory' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('shuts both groups at /chat, their lists still in the document and hidden', () => {
+    host.setPathname('/chat')
+    render(<SideRail />)
+    for (const label of [AGENTS, KB]) {
+      const button = toggle(label, false)
+      expect(button).toHaveAttribute('aria-expanded', 'false')
+      expect(button).toHaveAttribute('type', 'button')
+      expect(listOf(button)).toHaveAttribute('hidden')
+    }
+    expect(screen.queryByRole('link', { name: 'Roster' })).toBeNull()
+  })
+
+  it('opens a group on its toggle without navigating, the toggle naming the list it controls, and shuts it again', () => {
+    host.setPathname('/chat')
+    render(<SideRail />)
+    fireEvent.click(toggle(AGENTS, false))
+    expect(host.navigations()).toEqual([])
+    const button = toggle(AGENTS, true)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(listOf(button)).not.toHaveAttribute('hidden')
+    expect(screen.getByRole('link', { name: 'Org Chart' })).toBeInTheDocument()
+    expect(toggle(KB, false)).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(button)
+    expect(listOf(toggle(AGENTS, false))).toHaveAttribute('hidden')
+  })
+
+  it("holds a closed choice between the item's own pages, and drops it after going to /chat and back", () => {
+    host.setPathname('/agents')
+    render(<SideRail />)
+    fireEvent.click(toggle(AGENTS, true))
+    expect(toggle(AGENTS, false)).toHaveAttribute('aria-expanded', 'false')
+    at('/agents/org-chart')
+    expect(toggle(AGENTS, false)).toHaveAttribute('aria-expanded', 'false')
+    at('/chat')
+    at('/agents')
+    expect(toggle(AGENTS, true)).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it("opening one group leaves another open: Knowledge Base's own page keeps it open as Agent Management opens", () => {
+    host.setPathname('/documents')
+    render(<SideRail />)
+    fireEvent.click(toggle(AGENTS, false))
+    expect(toggle(AGENTS, true)).toHaveAttribute('aria-expanded', 'true')
+    expect(toggle(KB, true)).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('puts the groups inside the inert rail while it is hidden', () => {
+    host.setPathname('/agents')
+    render(<SideRail hidden />)
+    const buttons = Array.from(document.querySelectorAll<HTMLElement>('button[aria-controls]'))
+    expect(buttons).toHaveLength(2)
+    for (const button of buttons) {
+      expect(button.closest('aside')).toHaveAttribute('inert')
+      expect(listOf(button)?.closest('[inert]')).not.toBeNull()
+    }
+  })
+
+  it('draws an item without children as before: one link to its own address, no toggle', () => {
+    host.setPathname('/marketplace')
+    render(<SideRail />)
+    expect(screen.getByRole('link', { name: 'Marketplace' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.queryByRole('button', { name: /Marketplace/ })).toBeNull()
   })
 })

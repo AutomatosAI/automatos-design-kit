@@ -2,6 +2,25 @@
 
 HUD's versions, newest first. A version once released never changes: a change ships as a new version.
 
+## 1.7.0
+
+The menu's sub-entries, on Theme SDK 1.8.0: HUD now needs SDK 1.8.0, and `engines.sdk` moves from `^1.6.0` to `^1.8.0`.
+Under a theme that asks for `^1.8.0` the host leaves the Agent Management and Knowledge Base pages' own tab rows out, so
+the rail and the phone's menu are how you reach Org Chart, Skills and the Knowledge Base's sections.
+
+- An item with sub-entries (Agent Management, Knowledge Base) is a group in the rail: its name links to its first
+  sub-entry, a 44 px toggle beside it (`+` and `−`; `aria-expanded`, `aria-controls`, named "Show <item> pages" or "Hide
+  <item> pages") opens and closes the list and does nothing else, and the sub-entries stand nested under it on a hairline,
+  one size down. A shut list stays in the page, hidden, so the toggle's `aria-controls` always resolves.
+- The sub-entry that is the page takes the rail's page marker: `aria-current="page"`, the accent and the 2 px bar. The item
+  that holds it takes the accent text alone (no fill, no bar), and a screen reader hears ", current section" after its name.
+- A group opens by itself while it is the active item. Your toggle wins while you move between its own pages; going to
+  another item drops it, so the group opens by itself when you come back. Opening one group never shuts another. The
+  choice is kept for the view only, never stored.
+- The phone's menu draws the same groups, every name, toggle and sub-entry 44 px high; a sub-entry followed shuts the menu,
+  the toggle leaves it open. With the rail hidden (MENU), the groups are inert with it.
+- An item without sub-entries is drawn as before.
+
 ## 1.6.0
 
 What a reply carries, under each of Auto's replies, as Studio draws it, on Theme SDK 1.6.0 (`engines.sdk` `^1.6.0`):

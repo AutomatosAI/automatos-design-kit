@@ -4,8 +4,10 @@ import { CHAT_HREF, chatHref, HostLink, useCoreNav, useHostPathname, useRecentCh
 
 import { conversationTitle } from '../conversations/conversations'
 import { AutoDock } from './auto-dock'
-import { buildRailNav, resolveRailActiveId, type RailGroup, type RailItem, type RailNav } from './rail-nav'
+import { RailItemView, type RailState } from './rail-group'
+import { buildRailNav, resolveRailActiveIds, type RailGroup, type RailItem, type RailNav } from './rail-nav'
 import styles from './side-rail.module.css'
+import { useOpenChoices } from './use-open-choices'
 
 /**
  * The side rail: every core page, grouped as the Studio menu groups them, and HUD's Conversations after Chat
@@ -26,39 +28,26 @@ export const RECENT_LABEL = 'Recent'
 /** How many conversations RECENT lists. */
 export const RECENT_SHOWN = 5
 
-function RailLink({ item, active }: { readonly item: RailItem; readonly active: boolean }) {
-  return (
-    <HostLink href={item.href} className={styles.link} aria-current={active ? 'page' : undefined}>
-      <span>{item.label}</span>
-      {item.external && (
-        <span className={styles.external} aria-hidden="true">
-          ↗
-        </span>
-      )}
-    </HostLink>
-  )
-}
-
-export function RailList({ items, activeId, label }: { readonly items: readonly RailItem[]; readonly activeId: string | null; readonly label?: string }) {
+export function RailList({ items, state, label }: { readonly items: readonly RailItem[]; readonly state: RailState; readonly label?: string }) {
   return (
     <ul className={styles.list} aria-label={label}>
       {items.map((item) => (
         <li key={item.id}>
-          <RailLink item={item} active={item.id === activeId} />
+          <RailItemView item={item} state={state} />
         </li>
       ))}
     </ul>
   )
 }
 
-export function RailGroupList({ group, activeId }: { readonly group: RailGroup; readonly activeId: string | null }) {
+export function RailGroupList({ group, state }: { readonly group: RailGroup; readonly state: RailState }) {
   const labelId = useId()
   return (
     <div role="group" aria-labelledby={labelId} className={styles.group}>
       <span id={labelId} className={styles.groupLabel}>
         {group.label}
       </span>
-      <RailList items={group.items} activeId={activeId} />
+      <RailList items={group.items} state={state} />
     </div>
   )
 }
@@ -100,25 +89,30 @@ export interface SideRailProps {
   readonly hidden?: boolean
 }
 
-/** The rail's nav for this caller, and the item the current page belongs to. */
-export function useRailNav(): { readonly nav: RailNav; readonly activeId: string | null } {
+/**
+ * The rail's nav for this caller, and what its lists draw from: the item and sub-entry the current page belongs to,
+ * and the person's open or closed choices for the groups (view state, held here, never stored).
+ */
+export function useRailNav(): { readonly nav: RailNav; readonly state: RailState } {
   const coreNav = useCoreNav()
   const nav = useMemo(() => buildRailNav(coreNav), [coreNav])
-  return { nav, activeId: resolveRailActiveId(useHostPathname()) }
+  const ids = resolveRailActiveIds(useHostPathname(), nav)
+  const [choices, setOpen] = useOpenChoices(ids.itemId)
+  return { nav, state: { ids, choices, setOpen } }
 }
 
 export function SideRail({ dock = true, id, hidden = false }: SideRailProps) {
-  const { nav, activeId } = useRailNav()
+  const { nav, state } = useRailNav()
   return (
     <aside id={id} className={styles.rail} aria-label={RAIL_LABEL} data-hidden={hidden ? 'true' : undefined} inert={hidden}>
       <nav aria-label={NAV_LABEL} className={styles.nav}>
         {nav.groups.map((group) => (
-          <RailGroupList key={group.id} group={group} activeId={activeId} />
+          <RailGroupList key={group.id} group={group} state={state} />
         ))}
       </nav>
       <RecentList />
       <div className={styles.foot}>
-        {nav.footer.length > 0 && <RailList items={nav.footer} activeId={activeId} label={MORE_LABEL} />}
+        {nav.footer.length > 0 && <RailList items={nav.footer} state={state} label={MORE_LABEL} />}
         {dock && <AutoDock playing={!hidden} />}
       </div>
     </aside>
