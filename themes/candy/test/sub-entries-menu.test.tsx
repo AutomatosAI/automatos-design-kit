@@ -1,5 +1,6 @@
 // The menu's sub-entries in Candy's sidebar and phone sheet (theme SDK 1.8.0), on the harness's default menu, which
-// gives Knowledge Base (in the main list) and Agent Management (inside More) their children.
+// gives Knowledge Base (in the main list), and Command Centre (PRD-292) and Agent Management (inside More), their
+// children.
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { host } from '@automatos/theme-harness/host'
@@ -13,6 +14,7 @@ import { PHONE_WIDTH, resetWindowWidth, setWindowWidth } from './support/window-
 
 const KB = 'Knowledge Base'
 const AGENT_MANAGEMENT = 'Agent Management'
+const COMMAND_CENTRE = 'Command Centre'
 const NOTE = ', current section'
 
 function renderFrame(path: string) {
@@ -46,7 +48,8 @@ const entry = (id: string, label: string, href: string, children?: readonly { id
   external: false,
   ...(children === undefined ? {} : { children }),
 })
-// The harness's own default menu has these two items with these children; resolveActiveNav*Id read that one.
+// The harness's own default menu has these two items with these children; resolveActiveNav*Id read that one. It gives
+// Command Centre its seven too; this menu leaves them out, so cmd stands for a host item without any.
 const NAV = {
   primary: [
     entry('chat', 'Chat', '/chat'),
@@ -125,9 +128,31 @@ describe('a group in the sidebar', () => {
     expect(toggle(KB, false)).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it("keeps both groups' lists in the document, hidden and not expanded, on Candy's own Today page", () => {
+  it('opens More and the Command Centre group by itself on /command-center: Summary is the page, the item only holds it', () => {
+    renderFrame('/command-center')
+    expect(within(sidebar()).getByRole('button', { name: MORE_LABEL })).toHaveAttribute('aria-expanded', 'true')
+    const name = within(sidebar()).getByRole('link', { name: `${COMMAND_CENTRE}${NOTE}` })
+    expect(name).toHaveAttribute('href', '/command-center')
+    expect(name).not.toHaveAttribute('aria-current')
+    const list = listOf(toggle(COMMAND_CENTRE, true)) as HTMLElement
+    expect(list).toBeVisible()
+    expect(within(list).getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Summary', 'Board', 'Calendar', 'Activity', 'Watchlist', 'Questions', 'Governance',
+    ])
+    expect(within(list).getByRole('link', { name: 'Summary' })).toHaveAttribute('aria-current', 'page')
+    expect(toggle(AGENT_MANAGEMENT, false)).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it("makes Command Centre itself the page at /activity, which is its address but no sub-entry's", () => {
+    renderFrame('/activity')
+    expect(within(sidebar()).getByRole('link', { name: COMMAND_CENTRE })).toHaveAttribute('aria-current', 'page')
+    expect(toggle(COMMAND_CENTRE, true)).toHaveAttribute('aria-expanded', 'true')
+    expect(within(sidebar()).getByRole('link', { name: 'Activity' })).not.toHaveAttribute('aria-current')
+  })
+
+  it("keeps every group's list in the document, hidden and not expanded, on Candy's own Today page", () => {
     renderFrame('/x/today')
-    for (const label of [KB, AGENT_MANAGEMENT]) {
+    for (const label of [KB, COMMAND_CENTRE, AGENT_MANAGEMENT]) {
       const button = toggle(label, false)
       expect(button).toHaveAttribute('aria-expanded', 'false')
       const list = listOf(button)

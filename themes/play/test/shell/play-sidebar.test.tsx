@@ -130,7 +130,8 @@ describe('Play nav — local edition', () => {
 
 describe('Play sidebar — the page you are on', () => {
   it.each([
-    ['/command-center', 'Command Centre'],
+    // Core's menu gives Command Centre sub-entries (PRD-292): the item holds the page, its Summary sub-entry is it.
+    ['/command-center', 'Summary'],
     ['/chat', 'Chat'],
     ['/x/conversations', 'Conversations'],
     ['/looks/style', 'Look'],

@@ -1,7 +1,8 @@
 /**
  * SDK 1.8.0: the menu's sub-entries in the fake navigation area (src/internal/core-menu.ts, after core's
- * core_menu/entries.py and lib/menu/active.ts at 45129f3e50a68db22de4612e6e4602ee89f94c69). useCoreNav gives Agent
- * Management and Knowledge Base their `children` as core's menu does, and no other item any; resolveActiveNavChildId
+ * core_menu/entries.py and lib/menu/active.ts at 45129f3e50a68db22de4612e6e4602ee89f94c69, and Command Centre's from
+ * entries.py CMD_CHILDREN at bcf082930, PRD-292). useCoreNav gives Command Centre, Agent Management and Knowledge Base
+ * their `children` as core's menu does, and no other item any; resolveActiveNavChildId
  * names the child whose address is the longest match within the item resolveActiveNavId names, or null; a menu a test
  * sets with setCoreNav keeps its children. And the one removal: RosterAgent no longer declares priority_level, and the
  * sample roster carries none.
@@ -14,6 +15,15 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import roster from '../fixtures/agents/roster.json'
 import { host } from '../src/host.ts'
 
+const CMD_CHILDREN: readonly CoreNavChild[] = [
+  { id: 'cmd/summary', label: 'Summary', href: '/command-center' },
+  { id: 'cmd/board', label: 'Board', href: '/command-center/board' },
+  { id: 'cmd/calendar', label: 'Calendar', href: '/command-center/calendar' },
+  { id: 'cmd/activity', label: 'Activity', href: '/command-center/activity' },
+  { id: 'cmd/watchlist', label: 'Watchlist', href: '/command-center/watchlist' },
+  { id: 'cmd/questions', label: 'Questions', href: '/command-center/questions' },
+  { id: 'cmd/governance', label: 'Governance', href: '/command-center/governance' },
+]
 const AGENTS_CHILDREN: readonly CoreNavChild[] = [
   { id: 'agents/roster', label: 'Roster', href: '/agents' },
   { id: 'agents/org-chart', label: 'Org Chart', href: '/agents/org-chart' },
@@ -27,6 +37,7 @@ const KB_CHILDREN: readonly CoreNavChild[] = [
   { id: 'kb/memory', label: 'Memory', href: '/documents/memory' },
 ]
 const PARENTS: readonly (readonly [itemId: string, children: readonly CoreNavChild[]])[] = [
+  ['cmd', CMD_CHILDREN],
   ['agents', AGENTS_CHILDREN],
   ['kb', KB_CHILDREN],
 ]
@@ -69,13 +80,17 @@ beforeEach(() => {
 })
 
 describe("the harness's menu, with core's sub-entries", () => {
-  it('gives Agent Management and Knowledge Base their children, in order, frozen, and no other item any', () => {
+  it('gives Command Centre, Agent Management and Knowledge Base their children, in order, frozen, and no other item any', () => {
     const nav = drawn()
+    expect(item(nav, 'cmd')?.children).toEqual(CMD_CHILDREN)
     expect(item(nav, 'agents')?.children).toEqual(AGENTS_CHILDREN)
     expect(item(nav, 'kb')?.children).toEqual(KB_CHILDREN)
+    expect(Object.isFrozen(item(nav, 'cmd')?.children)).toBe(true)
     expect(Object.isFrozen(item(nav, 'agents')?.children)).toBe(true)
+    expect(item(nav, 'cmd')?.children?.every((entry) => Object.isFrozen(entry))).toBe(true)
     expect(item(nav, 'kb')?.children?.every((entry) => Object.isFrozen(entry))).toBe(true)
-    const others = [...nav.primary, ...nav.footer].filter((entry) => entry.id !== 'agents' && entry.id !== 'kb')
+    const parents = new Set(PARENTS.map(([itemId]) => itemId))
+    const others = [...nav.primary, ...nav.footer].filter((entry) => !parents.has(entry.id))
     expect(others.length).toBeGreaterThan(0)
     expect(others.filter((entry) => 'children' in entry)).toEqual([])
   })
@@ -87,6 +102,7 @@ describe("the harness's menu, with core's sub-entries", () => {
     })
     const nav = drawn()
     expect(item(nav, 'team')).toBeDefined()
+    expect(item(nav, 'cmd')?.children).toEqual(CMD_CHILDREN)
     expect(item(nav, 'agents')?.children).toEqual(AGENTS_CHILDREN)
     expect(item(nav, 'kb')?.children).toEqual(KB_CHILDREN)
   })
@@ -106,6 +122,18 @@ describe('resolveActiveNavChildId', () => {
     expect(resolveActiveNavChildId('/agents/skills/writing')).toBe('agents/skills')
     expect(resolveActiveNavChildId('/documents/memory/7')).toBe('kb/memory')
     expect(resolveActiveNavChildId('/documents')).toBe('kb/documents')
+  })
+
+  it("gives Command Centre's section by the longest match: Summary on the item's own address and an unknown section's", () => {
+    expect(['/command-center', '/command-center/board', '/command-center/questions'].map(resolveActiveNavChildId))
+      .toEqual(['cmd/summary', 'cmd/board', 'cmd/questions'])
+    expect(resolveActiveNavChildId('/command-center/board/42')).toBe('cmd/board')
+    expect(resolveActiveNavChildId('/command-center/unknown')).toBe('cmd/summary')
+  })
+
+  it('is null for /activity, which Command Centre owns though none of its sections is at that address', () => {
+    expect(resolveActiveNavId('/activity')).toBe('cmd')
+    expect(resolveActiveNavChildId('/activity')).toBeNull()
   })
 
   it('is null for a path no item holds, and for an item without children', () => {

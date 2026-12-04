@@ -1,5 +1,5 @@
-// Play 1.7.0 (theme SDK 1.8.0): the sidebar's sub-entries. Agent Management and Knowledge Base carry sub-entries in
-// the harness's default menu (core's own); each is drawn as a group: its name a link to the first sub-entry, a toggle
+// Play 1.7.0 (theme SDK 1.8.0): the sidebar's sub-entries. Command Centre (PRD-292), Agent Management and Knowledge
+// Base carry sub-entries in the harness's default menu (core's own); each is drawn as a group: its name a link to the first sub-entry, a toggle
 // beside it, the list under it. A file of its own: play-sidebar.test.tsx is a test moved from core, and its cases are
 // counted by the ledger (test/moved-from-core/shell.json). Roles, attributes and text only (CSS modules are proxies).
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
@@ -59,10 +59,41 @@ describe('Play sidebar — sub-entries (Play 1.7.0, SDK 1.8.0)', () => {
     expect(toggle('Show Agent Management pages')).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('at /chat leaves both groups shut, their lists in the document and hidden', () => {
+  it('at /command-center opens Command Centre: the name links to /command-center, Summary is the page', () => {
+    host.setPathname('/command-center')
+    renderSidebar()
+    const button = toggle('Hide Command Centre pages')
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(within(listOf(button)).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/command-center', '/command-center/board', '/command-center/calendar', '/command-center/activity',
+      '/command-center/watchlist', '/command-center/questions', '/command-center/governance',
+    ])
+    const name = within(main()).getByRole('link', { name: /^Command Centre/ })
+    expect(name).toHaveAttribute('href', '/command-center')
+    expect(name).not.toHaveAttribute('aria-current')
+    expect(name).toHaveTextContent('Command Centre, current section')
+    expect(pageLinks()).toEqual(['Summary'])
+  })
+
+  it('at /command-center/board the page is Board', () => {
+    host.setPathname('/command-center/board')
+    renderSidebar()
+    expect(pageLinks()).toEqual(['Board'])
+    expect(toggle('Hide Command Centre pages')).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it("at /activity, Command Centre's but no sub-entry's address, the item is the page and its group is open", () => {
+    host.setPathname('/activity')
+    renderSidebar()
+    expect(pageLinks()).toEqual(['Command Centre'])
+    expect(within(main()).getByRole('link', { name: 'Command Centre' })).toHaveAttribute('aria-current', 'page')
+    expect(toggle('Hide Command Centre pages')).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('at /chat leaves every group shut, their lists in the document and hidden', () => {
     host.setPathname('/chat')
     renderSidebar()
-    for (const label of ['Agent Management', 'Knowledge Base']) {
+    for (const label of ['Command Centre', 'Agent Management', 'Knowledge Base']) {
       const button = toggle(`Show ${label} pages`)
       expect(button).toHaveAttribute('aria-expanded', 'false')
       expect(listOf(button)).toHaveAttribute('hidden')
@@ -104,6 +135,7 @@ describe('Play sidebar — sub-entries (Play 1.7.0, SDK 1.8.0)', () => {
     renderSidebar()
     expect(within(main()).getByRole('link', { name: 'Marketplace' })).toHaveAttribute('aria-current', 'page')
     expect(within(main()).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Show Command Centre pages',
       'Show Agent Management pages',
       'Show Knowledge Base pages',
     ])

@@ -46,7 +46,7 @@ gives a fake of every name ([its README](../packages/theme-harness/README.md)).
 | `useHostRouter` | `push`, `replace`, `back`, `refresh`, `prefetch`, for paths inside the app only. |
 | `useHostPathname` | The current path, without the query string. |
 | `useHostSearchParams` | The query string, read only. |
-| `useCoreNav` | The host's menu for this caller (after the edition, role and plan filters): `primary` and `footer` items. SDK 1.8.0: an item may carry `children`, its sub-entries in order (`id`, `label`, `href`; never an empty list, and absent when it has none): Agent Management's Roster, Org Chart and Skills, and Knowledge Base's Documents, Database, CodeGraph, Knowledge Graph and Memory. |
+| `useCoreNav` | The host's menu for this caller (after the edition, role and plan filters): `primary` and `footer` items. SDK 1.8.0: an item may carry `children`, its sub-entries in order (`id`, `label`, `href`; never an empty list, and absent when it has none): Command Centre's Summary, Board, Calendar, Activity, Watchlist, Questions and Governance, Agent Management's Roster, Org Chart and Skills, and Knowledge Base's Documents, Database, CodeGraph, Knowledge Graph and Memory. |
 | `resolveActiveNavId` | The id of the menu item a path belongs to, or null. |
 | `resolveActiveNavChildId` | SDK 1.8.0: the id of the sub-entry a path belongs to, within the item `resolveActiveNavId` names (the child whose address is the longest match), or null: that item has no `children`, none matches, or no menu is known yet. A sub-entry carries no `match` of its own: ask this. |
 | `chatHref`, `missionHref`, `ticketHref`, `questionHref` | The path to one chat, Mission, board ticket, or question. |
@@ -56,9 +56,10 @@ gives a fake of every name ([its README](../packages/theme-harness/README.md)).
 ### Sub-entries (SDK 1.8.0)
 
 The host cannot see what a frame draws, so it goes by `engines.sdk`. Under a theme whose range starts at 1.8.0 or later
-(`^1.8.0`), the Agent Management and Knowledge Base pages leave out their own tab rows; under a lower range they keep
-them. So a theme that asks for `^1.8.0` must draw each item's `children` in its menu, on every layout it has (its
-desktop frame and its phone menu): the menu is then the only way to reach Org Chart, Skills and the Knowledge Base
+(`^1.8.0`), the Command Centre, Agent Management and Knowledge Base pages leave out their own tab rows; under a lower
+range they keep them. So a theme that asks for `^1.8.0` must draw each item's `children` in its menu, on every layout it
+has (its desktop frame and its phone menu): the menu is then the only way to reach the Command Centre's sections, Org
+Chart, Skills and the Knowledge Base
 sections. Draw them in the theme's own menu look; core's sidebar is the reference.
 
 - An item without `children` is drawn as before.
@@ -331,7 +332,7 @@ shows by default and `brief=off` (the toolbar's Brief today) shows the day witho
 | A message's parts (1.4.0) | a stored message's `parts` in the conversations a test sets (`host.setConversations`); or `AUTO_THREAD`, a made-up Auto thread whose messages carry a `brief@1`, a `suggestion@1` and a `reply_chips@1` part: `host.setConversations(AUTO_THREAD)`, then `host.setSearchParams('chatId=' + AUTO_THREAD_CHAT_ID)` | `message.knownParts` |
 | The cards' presses | | `host.cardActions()` (Start and Hide go through the area's hooks) |
 | What a reply carries (1.6.0) | `host.setReplyWordsInExtras(true)` (or a function of the message and `skip`; false, the default) for what `replyWordsAreInExtras` answers | `[data-reply-extras]`, a hidden marker the fake `ReplyExtras` draws under each of Auto's replies with `data-message-id`, `data-skip` and `data-on-reply`; `host.replyExtrasDrawn()`, the props of each render (call its `onReply` to test a chip); `host.replyWordsAsked()` |
-| The menu's sub-entries (1.8.0) | `host.setPathname('/agents/org-chart')` for the page; the harness's menu gives `agents` and `kb` their `children` as core's does, and `host.setCoreNav(nav)` sets a menu of the test's own, `children` included | `useCoreNav()`, `resolveActiveNavId(path)` and `resolveActiveNavChildId(path)` (`/agents`, `/agents/new` and `/agents/12` give `agents/roster`) |
+| The menu's sub-entries (1.8.0) | `host.setPathname('/agents/org-chart')` for the page; the harness's menu gives `cmd`, `agents` and `kb` their `children` as core's does, and `host.setCoreNav(nav)` sets a menu of the test's own, `children` included | `useCoreNav()`, `resolveActiveNavId(path)` and `resolveActiveNavChildId(path)` (`/agents`, `/agents/new` and `/agents/12` give `agents/roster`) |
 
 ## Page areas
 
