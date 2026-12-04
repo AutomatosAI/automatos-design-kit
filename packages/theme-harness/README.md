@@ -188,9 +188,12 @@ SDK 1.8.0 adds the menu's sub-entries to the navigation area (`src/internal/core
 (`kb`) their `children` as core's menu serves them, each `{ id, label, href }` and frozen: Roster (`/agents`), Org Chart
 (`/agents/org-chart`) and Skills (`/agents/skills`); Documents (`/documents`), Database (`/documents/database`),
 CodeGraph (`/documents/codegraph`), Knowledge Graph (`/documents/knowledge-graph`) and Memory (`/documents/memory`).
+Command Centre (`cmd`) carries its seven sections the same way (PRD-292): Summary (`/command-center`), Board, Calendar,
+Activity, Watchlist, Questions and Governance (each at `/command-center/<slug>`, e.g. `/command-center/board`).
 No other item carries `children`. `resolveActiveNavChildId(pathname)` is core's rule: within the item
 `resolveActiveNavId` names, the child whose address is the longest match (equal to it, or below it at a `/`), else
-null; `/agents`, `/agents/new` and `/agents/12` give `agents/roster`, and an item without children gives null. Both
+null; `/agents`, `/agents/new` and `/agents/12` give `agents/roster`, `/command-center` gives `cmd/summary`,
+`/activity` (Command Centre's, but no section's address) gives null, and an item without children gives null. Both
 read the harness's own menu, whatever `host.setCoreNav` set; a menu set there is drawn as given, its items' `children`
 included. A roster agent no longer carries `priority_level` (the type dropped it, and so did `fixtures/agents`).
 `test/sdk-1.8.0.test.tsx` holds them.

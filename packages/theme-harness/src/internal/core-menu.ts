@@ -10,6 +10,10 @@
  * active sub-entry is found by core's rule there, frontend/lib/menu/active.ts:20 and :53-88: within the item a path
  * belongs to, the child whose address is the longest match. The menu's Rooms entry is left out, as an install serves
  * it only while rooms are switched on.
+ *
+ * PRD-292: Command Centre carries its seven sections as sub-entries, from entries.py:134-142 (CMD_CHILDREN) at
+ * bcf082930: Summary at `/command-center`, the others at `/command-center/<slug>`. By the same rule,
+ * `/command-center` and an unknown section's address give Summary; `/activity`, which the item also owns, gives none.
  */
 import type { CoreNav, CoreNavChild, CoreNavItem, HostEdition } from '@automatos/theme-sdk'
 
@@ -26,6 +30,17 @@ interface MenuEntry {
 
 /** entries.py:75: a sub-entry, `<item id>/<slug>`, active on its own address. */
 const child = (id: string, label: string, href: string): CoreNavChild => Object.freeze({ id, label, href })
+
+/** entries.py:134-142 at bcf082930 (CMD_CHILDREN, PRD-292). */
+const CMD_CHILDREN: readonly CoreNavChild[] = Object.freeze([
+  child('cmd/summary', 'Summary', '/command-center'),
+  child('cmd/board', 'Board', '/command-center/board'),
+  child('cmd/calendar', 'Calendar', '/command-center/calendar'),
+  child('cmd/activity', 'Activity', '/command-center/activity'),
+  child('cmd/watchlist', 'Watchlist', '/command-center/watchlist'),
+  child('cmd/questions', 'Questions', '/command-center/questions'),
+  child('cmd/governance', 'Governance', '/command-center/governance'),
+])
 
 /** entries.py:140-143. */
 const AGENTS_CHILDREN: readonly CoreNavChild[] = Object.freeze([
@@ -45,7 +60,7 @@ const KB_CHILDREN: readonly CoreNavChild[] = Object.freeze([
 
 const MENU_PRIMARY: readonly MenuEntry[] = Object.freeze([
   { id: 'chat', label: 'Chat', desc: 'Your AI workspace', href: '/chat', group: 'OPERATIONS' },
-  { id: 'cmd', label: 'Command Centre', desc: 'Your AI workforce at a glance', href: '/command-center', group: 'OPERATIONS' },
+  { id: 'cmd', label: 'Command Centre', desc: 'Your AI workforce at a glance', href: '/command-center', group: 'OPERATIONS', children: CMD_CHILDREN },
   { id: 'assign', label: 'Assignments', desc: 'Plan, schedule & orchestrate', href: '/assignments', group: 'OPERATIONS' },
   { id: 'deliv', label: 'Deliverables', desc: 'Files, code & agent output', href: '/deliverables', group: 'OPERATIONS' },
   { id: 'agents', label: 'Agent Management', desc: 'Manage AI agents and skills', href: '/agents', group: 'WORKFORCE', children: AGENTS_CHILDREN },

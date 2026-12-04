@@ -122,6 +122,7 @@ describe('RECENT', () => {
 })
 
 describe('the rail: sub-entries (theme SDK 1.8.0)', () => {
+  const CMD = 'Command Centre'
   const AGENTS = 'Agent Management'
   const KB = 'Knowledge Base'
   const name = (label: string): HTMLElement => screen.getByRole('link', { name: new RegExp(`^${label}`) })
@@ -161,10 +162,34 @@ describe('the rail: sub-entries (theme SDK 1.8.0)', () => {
     expect(screen.getByRole('link', { name: 'Memory' })).toHaveAttribute('aria-current', 'page')
   })
 
-  it('shuts both groups at /chat, their lists still in the document and hidden', () => {
+  it('has Command Centre hold the page and Summary be the page at /command-center (PRD-292)', () => {
+    host.setPathname('/command-center')
+    render(<SideRail />)
+    expect(name(CMD)).toHaveAttribute('href', '/command-center')
+    expect(name(CMD)).not.toHaveAttribute('aria-current')
+    expect(name(CMD)).toHaveAccessibleName('Command Centre, current section')
+    expect(screen.getByRole('link', { name: 'Summary' })).toHaveAttribute('aria-current', 'page')
+    expect(within(listOf(toggle(CMD, true)) as HTMLElement).getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Summary', 'Board', 'Calendar', 'Activity', 'Watchlist', 'Questions', 'Governance',
+    ])
+  })
+
+  it("marks Questions as the page at /command-center/questions, and the item itself at /activity, which is no child's", () => {
+    host.setPathname('/command-center/questions')
+    render(<SideRail />)
+    const current = (): (string | null)[] =>
+      within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link')
+        .filter((link) => link.getAttribute('aria-current') === 'page').map((link) => link.textContent)
+    expect(current()).toEqual(['Questions'])
+    at('/activity')
+    expect(current()).toEqual(['Command Centre'])
+    expect(toggle(CMD, true)).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('shuts every group at /chat, their lists still in the document and hidden', () => {
     host.setPathname('/chat')
     render(<SideRail />)
-    for (const label of [AGENTS, KB]) {
+    for (const label of [CMD, AGENTS, KB]) {
       const button = toggle(label, false)
       expect(button).toHaveAttribute('aria-expanded', 'false')
       expect(button).toHaveAttribute('type', 'button')
@@ -211,7 +236,8 @@ describe('the rail: sub-entries (theme SDK 1.8.0)', () => {
     host.setPathname('/agents')
     render(<SideRail hidden />)
     const buttons = Array.from(document.querySelectorAll<HTMLElement>('button[aria-controls]'))
-    expect(buttons).toHaveLength(2)
+    // Command Centre, Agent Management and Knowledge Base: the three items with sub-entries in core's menu.
+    expect(buttons).toHaveLength(3)
     for (const button of buttons) {
       expect(button.closest('aside')).toHaveAttribute('inert')
       expect(listOf(button)?.closest('[inert]')).not.toBeNull()

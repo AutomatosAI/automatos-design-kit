@@ -1,5 +1,5 @@
-// The pause menu's sub-entries (Arcade 1.3.0, SDK 1.8.0) on the harness's own menu, which gives Agent Management and
-// Knowledge Base their children: a group's name, its toggle, the list under it, which one is the page, what the
+// The pause menu's sub-entries (Arcade 1.3.0, SDK 1.8.0) on the harness's own menu, which gives Command Centre
+// (PRD-292), Agent Management and Knowledge Base their children: a group's name, its toggle, the list under it, which one is the page, what the
 // person's choice does, the arrow keys, and the handheld's menu drawing the same group.
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -11,6 +11,9 @@ import { MENU_LABEL } from '../src/frame/pause-menu.tsx'
 import { PHONE_MENU_LABEL } from '../src/frame/phone-menu.tsx'
 import { PHONE_WIDTH, resetWindowWidth, setWindowWidth } from './support/window-width.ts'
 
+const SHOW_CMD = 'Show Command Centre pages'
+const HIDE_CMD = 'Hide Command Centre pages'
+const CMD_HOLDING = 'Command Centre, current section'
 const SHOW_AGENTS = 'Show Agent Management pages'
 const HIDE_AGENTS = 'Hide Agent Management pages'
 const SHOW_KB = 'Show Knowledge Base pages'
@@ -76,22 +79,46 @@ describe('the pause menu: which one is the page', () => {
     expect(within(menu).getByRole('button', { name: SHOW_AGENTS })).toHaveAttribute('aria-expanded', 'false')
   })
 
+  it('opens Command Centre at /command-center: Summary is the page, the item holds it and does not claim it', () => {
+    renderFrame('/command-center')
+    const menu = pauseMenu()
+    const name = within(menu).getByRole('link', { name: CMD_HOLDING })
+    expect(name).toHaveAttribute('href', '/command-center')
+    expect(name).not.toHaveAttribute('aria-current')
+    expect(within(menu).getByRole('link', { name: 'Summary' })).toHaveAttribute('aria-current', 'page')
+    const toggle = within(menu).getByRole('button', { name: HIDE_CMD })
+    expect(within(listOf(toggle)).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/command-center', '/command-center/board', '/command-center/calendar', '/command-center/activity',
+      '/command-center/watchlist', '/command-center/questions', '/command-center/governance',
+    ])
+  })
+
+  it("makes Board the page at /command-center/board, and the item itself the page at /activity, which is no child's", () => {
+    renderFrame('/command-center/board')
+    expect(within(pauseMenu()).getByRole('link', { name: 'Board' })).toHaveAttribute('aria-current', 'page')
+    act(() => host.setPathname('/activity'))
+    const menu = pauseMenu()
+    expect(within(menu).getByRole('link', { name: 'Command Centre' })).toHaveAttribute('aria-current', 'page')
+    expect(within(menu).getByRole('link', { name: 'Board' })).not.toHaveAttribute('aria-current')
+    expect(within(menu).getByRole('button', { name: HIDE_CMD })).toHaveAttribute('aria-expanded', 'true')
+  })
+
   it("draws an item without sub-entries as before: a link, the page when it is, and no toggle", () => {
     renderFrame('/tools')
     const menu = pauseMenu()
     expect(within(menu).getByRole('link', { name: /Tools/ })).toHaveAttribute('aria-current', 'page')
     expect(within(menu).queryByRole('button', { name: /Tools/ })).toBeNull()
     expect(within(menu).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
-      SHOW_AGENTS, SHOW_KB,
+      SHOW_CMD, SHOW_AGENTS, SHOW_KB,
     ])
   })
 })
 
 describe('the pause menu: opening and closing', () => {
-  it("keeps both lists in the document, hidden, at Arcade's own Chat page", () => {
+  it("keeps every list in the document, hidden, at Arcade's own Chat page", () => {
     renderFrame('/chat')
     const menu = pauseMenu()
-    for (const name of [SHOW_AGENTS, SHOW_KB]) {
+    for (const name of [SHOW_CMD, SHOW_AGENTS, SHOW_KB]) {
       const toggle = within(menu).getByRole('button', { name })
       expect(toggle).toHaveAttribute('aria-expanded', 'false')
       const list = listOf(toggle)
