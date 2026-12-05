@@ -113,7 +113,7 @@ describe('SYSTEMS', () => {
       "Web search○ NOT CHECKEDThe check didn't answer in time.",
       'Calendar◆ NEEDS SETUPNo calendar is connected.Connect calendar',
     ])
-    expect(within(rows[2]).getByRole('link', { name: 'Connect calendar' })).toHaveAttribute('href', '/settings?tab=integrations')
+    expect(within(rows[2]).getByRole('link', { name: 'Connect calendar' })).toHaveAttribute('href', '/tools')
     expect(within(rows[2]).getByText('NEEDS SETUP', { exact: false })).toHaveAttribute('data-tone', 'live')
     expect(within(rows[1]).getByText('NOT CHECKED', { exact: false })).toHaveAttribute('data-tone', 'quiet')
     expect(panel(SYSTEMS_TITLE)).toHaveTextContent('1 / 3')

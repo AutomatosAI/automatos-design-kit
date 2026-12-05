@@ -44,7 +44,7 @@
       "state": "needs_setup",
       "fix": {
         "label": "Connect calendar",
-        "href": "/settings?tab=integrations"
+        "href": "/tools"
       },
       "needed_by": [
         "brief"

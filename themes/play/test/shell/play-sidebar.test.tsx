@@ -93,11 +93,11 @@ describe('Play nav — the core nav, Conversations and Look (hosted edition)', (
     expect(screen.getByText('Workspace')).toBeInTheDocument()
   })
 
-  it('a member sees neither Workspace Admin nor Settings', () => {
+  it('a member sees Settings, as core gives it to every role, and not Workspace Admin', () => {
     host.setRole({ workspaceRole: 'member', systemRole: 'user', isAdmin: false })
     renderSidebar()
     expect(navHrefs()).toEqual(SAAS_NAV.filter((href) => href !== '/admin/workspaces'))
-    expect(screen.queryByRole('link', { name: 'Settings' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings')
     expect(screen.getByRole('link', { name: 'Docs' })).toBeInTheDocument()
   })
 
