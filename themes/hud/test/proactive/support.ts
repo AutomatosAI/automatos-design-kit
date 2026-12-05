@@ -100,7 +100,7 @@ export const READINESS: Readiness = {
     item({ id: 'web_search', label: 'Web search', state: 'not_checked', detail: "The check didn't answer in time." }),
     item({
       id: 'calendar', label: 'Calendar', state: 'needs_setup', detail: 'No calendar is connected.',
-      fix: { label: 'Connect calendar', href: '/settings?tab=integrations' },
+      fix: { label: 'Connect calendar', href: '/tools' },
     }),
   ],
 }

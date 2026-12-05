@@ -74,7 +74,7 @@ const MENU_PRIMARY: readonly MenuEntry[] = Object.freeze([
 
 const MENU_FOOTER: readonly MenuEntry[] = Object.freeze([
   { id: 'docs', label: 'Docs', href: 'https://docs.example.com', external: true },
-  { id: 'settings', label: 'Settings', desc: 'Profile, API keys, preferences', href: '/settings', requiredRole: 'admin' },
+  { id: 'settings', label: 'Settings', desc: 'Your profile, the workspace and the install', href: '/settings' },
 ])
 
 /** lib/auth-edition.ts:56: the hosted-edition routes the menu names, which the local edition leaves out. */

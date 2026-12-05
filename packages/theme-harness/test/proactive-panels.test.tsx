@@ -77,7 +77,7 @@ describe('ReadinessList', () => {
     expect(within(list).getAllByRole('listitem').map((row) => row.getAttribute('aria-label'))).toEqual([
       'Automatos: ready.', 'Model: ready.', 'Web search: not checked.', 'Calendar: needs setup. Connect calendar.', 'Microphone: ready.',
     ])
-    expect(within(list).getByRole('link', { name: 'Connect calendar' })).toHaveAttribute('href', '/settings?tab=integrations')
+    expect(within(list).getByRole('link', { name: 'Connect calendar' })).toHaveAttribute('href', '/tools')
   })
 
   it('says it is checking while nothing is read, runs Check again as the area does, and says when it checked a moment ago', async () => {
