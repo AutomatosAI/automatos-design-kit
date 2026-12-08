@@ -19,7 +19,8 @@ name: Theme release
 # in its own summary (.sha256.json). If the tagged commit holds themes/<slug>/signatures/<v>.sig.json,
 # scripts/sign/verify.ts checks it against the package just built and the release carries it too.
 #
-# keys/theme-signing.json holds Automatos's theme-signing key. If it holds no active key that signs themes (a key
+# keys/theme-signing.json holds Automatos's theme-signing key (and carries the module-signing key,
+# marked "signs": ["modules"], which no theme verifies against). If it holds no active key that signs themes (a key
 # without "signs" does; one marked for modules only does not), no signature can
 # verify: a run with one to check stops with that reason and attaches nothing. No secrets: the job uses its own
 # token, with contents: write for the release and nothing else. GitHub does not evaluate path filters for tag
