@@ -22,10 +22,12 @@ import {
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const VECTOR_PATH = join(ROOT, "tests/fixtures/signing-vector.json");
-/** Automatos's theme-signing key: the one key keys/theme-signing.json ships (core's signing-keys.json, the same bytes). */
+/** Automatos's signing keys: the theme-signing key and module-signing key keys/theme-signing.json ships (core's signing-keys.json, the same bytes). */
 const SHIPPED_KEY_ID = "ed25519:e138b6d0fa7aaaf3";
 const SHIPPED_SPKI = "MCowBQYDK2VwAyEA8/ZN550R8owJj73irzwwUlZzYplIx/Ki5D9NXSrgEXU=";
-const SHIPPED_KEYS = `{"schema":1,"keys":[{"keyId":"${SHIPPED_KEY_ID}","spki":"${SHIPPED_SPKI}","status":"active","added":"2026-10-26"}]}\n`;
+const SHIPPED_MODULE_KEY_ID = "ed25519:9459555c1e3cb16d";
+const SHIPPED_MODULE_SPKI = "MCowBQYDK2VwAyEAp9ZfiY7nyZL/skmppf6ycILawX04psNWyQSeEwRmQos=";
+const SHIPPED_KEYS = `{"schema":1,"keys":[{"keyId":"${SHIPPED_KEY_ID}","spki":"${SHIPPED_SPKI}","status":"active","added":"2026-10-26"},{"keyId":"${SHIPPED_MODULE_KEY_ID}","spki":"${SHIPPED_MODULE_SPKI}","status":"active","added":"2026-12-08","signs":["modules"]}]}\n`;
 /** A keys file with no key: nothing verifies against it. */
 const NO_KEYS = '{"schema":1,"keys":[]}\n';
 /** The fixed DER prefixes of an Ed25519 public key (SPKI) and private key (PKCS#8, RFC 8410). */
@@ -221,10 +223,15 @@ describe("the keys file", () => {
     expect(readFileSync(join(ROOT, "keys/theme-signing.json"), "utf8")).toBe(SHIPPED_KEYS);
     const keys = parseKeys(SHIPPED_KEYS);
     if (!keys.ok) throw new Error(keys.error);
-    expect(keys.value.map((key) => [key.keyId, key.status, key.publicKey.asymmetricKeyType])).toEqual([[SHIPPED_KEY_ID, "active", "ed25519"]]);
-    const der = Buffer.from(SHIPPED_SPKI, "base64");
-    expect(der.subarray(0, SPKI_PREFIX.length).toString("hex")).toBe(SPKI_PREFIX.toString("hex"));
-    expect(keyIdOf(der)).toBe(SHIPPED_KEY_ID);
+    expect(keys.value.map((key) => [key.keyId, key.status, key.publicKey.asymmetricKeyType])).toEqual([
+      [SHIPPED_KEY_ID, "active", "ed25519"],
+      [SHIPPED_MODULE_KEY_ID, "active", "ed25519"],
+    ]);
+    for (const [id, spki] of [[SHIPPED_KEY_ID, SHIPPED_SPKI], [SHIPPED_MODULE_KEY_ID, SHIPPED_MODULE_SPKI]]) {
+      const der = Buffer.from(spki, "base64");
+      expect(der.subarray(0, SPKI_PREFIX.length).toString("hex")).toBe(SPKI_PREFIX.toString("hex"));
+      expect(keyIdOf(der)).toBe(id);
+    }
   });
 
   it("verifies no envelope the shipped key didn't sign: an RFC seed's isn't in the keys file", () => {
@@ -254,7 +261,7 @@ describe("the keys file", () => {
     expect(signsOf({ signs: ["modules"] })).toEqual(["modules"]);
     expect(signsOf({ signs: ["themes", "modules"] })).toEqual(["themes", "modules"]);
     const shipped = parseKeys(SHIPPED_KEYS);
-    expect(shipped.ok && shipped.value.map((key) => key.signs)).toEqual([["themes"]]);
+    expect(shipped.ok && shipped.value.map((key) => key.signs)).toEqual([["themes"], ["modules"]]);
   });
 
   it("takes a theme key and a module key side by side, and only the theme key vouches for a theme", () => {
