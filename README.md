@@ -236,7 +236,7 @@ layout in full.
 | [`references/`](references/README.md) | Two design references (Ember, which Play came from, and Command, which HUD came from), to read, never to build from |
 | [`scripts/`](scripts/) | Play's look compiler (`compile-looks.mjs`), the released-themes guard (`release/`), the Marketplace review job (`review/`) and the signing scripts (`sign/`) |
 | [`tests/`](tests/) | The kit's own tests: the workspaces, the pins, the workflows, the guides, the templates and the scripts |
-| [`keys/theme-signing.json`](keys/theme-signing.json) | The public keys a theme signature verifies against |
+| [`keys/theme-signing.json`](keys/theme-signing.json) | Automatos's public signing keys: theme-signing keys (and the module-signing key, `"signs": ["modules"]`, which no theme verifies against) |
 | [`.github/workflows/`](.github/workflows/) | Kit CI (`kit.yml`), theme release, review and signing, and the lockfile dispatch ([docs/releasing.md](docs/releasing.md)) |
 | [`docs/`](docs/) | This kit's reference: the CLI, the architecture, releasing, each theme, Play's history, its official listing and the showcase images (`docs/assets/showcase/`) |
 
