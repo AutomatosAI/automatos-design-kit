@@ -1,4 +1,4 @@
-// Copied from themes/play/src/hooks/use-mascot-player.ts (Play 1.1.1) as it is: the hook that drives Auto's <video>
+// Copied from themes/play/src/hooks/use-mascot-player.ts (Play 1.7.1) as it is: the hook that drives Auto's <video>
 // from his target state, with the queue rules of @automatos/mascot's player.ts.
 'use client'
 
@@ -35,6 +35,9 @@ export interface MascotPlayer {
   readonly onEnded: (event: SyntheticEvent<HTMLVideoElement>, clip: MascotName) => void
 }
 
+/** How long past a clip's own length its <video> may still report the end before the player moves on without it. */
+const STALL_GRACE_MS = 3000
+
 function restart(video: HTMLVideoElement): void {
   video.currentTime = 0
   try {
@@ -64,6 +67,18 @@ export function useMascotPlayer({ target, still, onClipEnded }: MascotPlayerOpti
     const timer = window.setTimeout(() => onClipEndedRef.current?.(target), CLIP_MS)
     return () => window.clearTimeout(timer)
   }, [still, target])
+
+  // A <video> that stalls reports no end and no error, so what waits on its clip (a one-shot's
+  // end, or the queued clip) waits this long at most.
+  const { showing } = player
+  const awaited = !still && !player.finished && (player.queued !== null || ONE_SHOTS.has(showing))
+  useEffect(() => {
+    if (!awaited) return undefined
+    const moveOn = (): void =>
+      setPlayer((current) => (current.showing === showing ? clipBoundary(current).player : current))
+    const timer = window.setTimeout(moveOn, CLIP_MS + STALL_GRACE_MS)
+    return () => window.clearTimeout(timer)
+  }, [awaited, showing])
 
   // Reported from state, not from the event: timeupdate and ended can both land
   // at a one-shot's end, and only the first one finishes it.

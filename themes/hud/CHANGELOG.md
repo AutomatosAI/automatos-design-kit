@@ -2,6 +2,12 @@
 
 HUD's versions, newest first. A version once released never changes: a change ships as a new version.
 
+## 1.7.1
+
+- **Auto no longer stays stuck when one of his clips stalls.** A clip whose video stopped without reporting an end or an
+  error kept him on it, so he could go on greeting you while an approval waited. What waits on a clip (the end of his
+  greeting or his celebration, or the next clip) now waits its length and 3 seconds more, and then he moves on.
+
 ## 1.7.0
 
 The menu's sub-entries, on Theme SDK 1.8.0: HUD now needs SDK 1.8.0, and `engines.sdk` moves from `^1.6.0` to `^1.8.0`.
