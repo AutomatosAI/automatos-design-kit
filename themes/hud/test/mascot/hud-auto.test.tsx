@@ -6,6 +6,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { captionFor } from '@automatos/mascot/media'
+import { CLIP_MS } from '@automatos/mascot/player'
 import { MASCOT_STATES, type MascotName } from '@automatos/mascot/types'
 import { host } from '@automatos/theme-harness/host'
 import { dockState } from '../../src/frame/auto-dock.tsx'
@@ -93,6 +94,23 @@ describe('the Pause Auto control', () => {
     const { container } = render(<HudAuto state="idle" />)
     expect(container.querySelector('video')).toBeNull()
     expect(screen.getByRole('button', { name: PAUSE })).toBeDisabled()
+  })
+})
+
+describe('a clip that stalls', () => {
+  it('ends a greeting whose <video> reports no end and no error, a little after its clip should have', () => {
+    withLook(ARC)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      const onClipEnded = vi.fn()
+      render(<HudAuto state="hello" onClipEnded={onClipEnded} />)
+      act(() => void vi.advanceTimersByTime(CLIP_MS))
+      expect(onClipEnded).not.toHaveBeenCalled()
+      act(() => void vi.advanceTimersByTime(CLIP_MS))
+      expect(onClipEnded.mock.calls).toEqual([['hello']])
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

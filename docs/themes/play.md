@@ -5,11 +5,11 @@ Auto that a member types or talks to, a shelf of Deliverables, a Conversations p
 changes, from a phone's width up. It began as an interface
 built into core and now lives only in this kit; [PLAY-HISTORY.md](../PLAY-HISTORY.md) records where its code came
 from, and [`themes/play/README.md`](../../themes/play/README.md) how it is built. This page reads
-`themes/play/theme.json` at version 1.7.0.
+`themes/play/theme.json` at version 1.7.1.
 
 | Field | Value |
 |---|---|
-| `id`, `version` | `automatos/play`, `1.7.0` |
+| `id`, `version` | `automatos/play`, `1.7.1` |
 | `engines` | `{"automatos": "^1.1.0", "sdk": "^1.8.0"}`: SDK 1.2.0 for the `voice` area, 1.3.0 for the `proactive` area, 1.4.0 for each chat message's parts (`knownParts`), 1.5.0 for the chat controller's agent choice and Plan and a roster agent's `configuration`, 1.6.0 for the host's cards under each reply (`ReplyExtras`, `replyWordsAreInExtras`), 1.8.0 for the menu's sub-entries (`children`, `resolveActiveNavChildId`): from 1.7.0 the host leaves the Agent Management and Knowledge Base pages' own tab rows out, so Play's menu draws them |
 | `base` | `studio`: the host's Studio design wherever Play draws nothing of its own |
 | `htmlClass` | `play`: every rule of `dist/theme.css` sits under `html.play` |
